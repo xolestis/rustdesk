@@ -43,6 +43,12 @@ jobs:
           curl --retry 10 --retry-connrefused --fail http://127.0.0.1:18080/ -o /tmp/index.html
           curl --fail http://127.0.0.1:18080/logo.svg -o /tmp/icon.svg
           cmp public/logo.svg /tmp/icon.svg
+          for route in /api/custom-client /api/custom-client/settings /api/custom-client/logos /api/nexus /api/nexus/builds /api/nexus/auth/status; do
+            for method in GET POST DELETE; do
+              test "$(curl -s -o /dev/null -w '%{http_code}' -X "$method" "http://127.0.0.1:18080$route")" = 403
+            done
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/custom-client)" = 404
           docker save sindora-console-web:ci | gzip > ../sindora-console-web.tar.gz
       - name: Archive corresponding source
         run: |
