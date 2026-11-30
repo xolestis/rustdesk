@@ -51,5 +51,18 @@ replace('src/pages/dashboard/DashboardContent.tsx', [
   ["#722ed1", "#718a58"], ["#efdbff", "#e1e9d8"],
   ["#13c2c2", "#607a70"], ["#cff6f6", "#dce9e4"],
 ]);
+// Remove the builder route, not just the navigation entry.
+replace('config/routes.ts', [[
+  "  {\n    path: '/custom-client',\n    name: 'customClients',\n    icon: 'form',\n    access: 'canAdmin',\n    component: './custom-client',\n  },\n",
+  ''
+]]);
+// Deny both generations of builder API before the generic API proxy.
+replace('nginx.conf.template', [[
+  '    location ^~ /api/ {',
+  '    location = /api/custom-client { return 403; }\n    location ^~ /api/custom-client/ { return 403; }\n    location = /api/nexus { return 403; }\n    location ^~ /api/nexus/ { return 403; }\n    location = /custom-client { return 404; }\n    location ^~ /custom-client/ { return 404; }\n\n    location ^~ /api/ {'
+]]);
+const builderPaths = ['src/pages/custom-client', 'src/services/rustdesk-console/custom-client.ts'];
+for (const p of builderPaths) if (!fs.existsSync(path.join(root,p))) throw Error('Missing builder path: '+p);
 for (const [p,v] of changes) fs.writeFileSync(path.join(root,p),v);
+for (const p of builderPaths) fs.rmSync(path.join(root,p), {recursive:true,force:false});
 console.log('Modified:', [...changes.keys()].join(', '));
