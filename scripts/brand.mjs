@@ -61,6 +61,10 @@ replace('nginx.conf.template', [[
   '    location ^~ /api/ {',
   '    location = /api/custom-client { return 403; }\n    location ^~ /api/custom-client/ { return 403; }\n    location = /api/nexus { return 403; }\n    location ^~ /api/nexus/ { return 403; }\n    location = /custom-client { return 404; }\n    location ^~ /custom-client/ { return 404; }\n\n    location ^~ /api/ {'
 ]]);
+replace('src/services/rustdesk-console/index.ts', [[
+  "export {\n  getBuildList,\n  submitBuild,\n  deleteBuild,\n  getBuildFiles,\n  downloadBuildFile,\n  getBuildProgress,\n  getCustomClientSettings,\n  updateCustomClientSettings,\n  getLogoList,\n  uploadLogo,\n  deleteLogo,\n} from './custom-client';\n",
+  ''
+]]);
 const builderPaths = ['src/pages/custom-client', 'src/services/rustdesk-console/custom-client.ts'];
 for (const p of builderPaths) if (!fs.existsSync(path.join(root,p))) throw Error('Missing builder path: '+p);
 for (const [p,v] of changes) fs.writeFileSync(path.join(root,p),v);
