@@ -1,0 +1,74 @@
+name: sindora-v5-lab
+services:
+  backend:
+    image: sindora-console-backend:managed-v5
+    pull_policy: never
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Required}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Required}
+      DB_TYPE: sqlite
+      DB_MIGRATE_ON_START: "1"
+    volumes:
+      - console_data:/data
+    networks: [api, management]
+  web:
+    image: sindora-console-web:managed-v5
+    pull_policy: never
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      BACKEND_URL: http://backend:3000
+    ports:
+      - "${LAB_IP:?Required}:21225:80"
+    networks: [api]
+    depends_on:
+      backend:
+        condition: service_healthy
+  hbbs:
+    image: databk/rustdesk-server@sha256:9f0950d5dbc6b4a3b702a5aab510abb9e5ac2c9dbf01796a48c6de8be3140b6a
+    command: ["hbbs", "-r", "${LAB_IP:?Required}:21217", "-p", "21216"]
+    working_dir: /data
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      HOME: /data
+      RD_MANAGEMENT_BIND: 0.0.0.0:21120
+      RD_MANAGEMENT_TOKEN: ${SERVER_MANAGEMENT_TOKEN:?Required}
+      RD_MANAGEMENT_DIR: /data/management
+    volumes:
+      - hbbs_data:/data
+    ports:
+      - "${LAB_IP}:21215:21215/tcp"
+      - "${LAB_IP}:21216:21216/tcp"
+      - "${LAB_IP}:21216:21216/udp"
+    networks: [management, protocol]
+  hbbr:
+    image: databk/rustdesk-server@sha256:9f0950d5dbc6b4a3b702a5aab510abb9e5ac2c9dbf01796a48c6de8be3140b6a
+    command: ["hbbr", "-p", "21217"]
+    working_dir: /data
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      HOME: /data
+      RD_HBBS_API_URL: ws://hbbs:21120/v1/control
+      RD_MANAGEMENT_TOKEN: ${SERVER_MANAGEMENT_TOKEN:?Required}
+      RD_RELAY_ID: relay-v5
+      RD_RELAY_ADDRESS: "${LAB_IP}:21217"
+    volumes:
+      - hbbr_data:/data
+    ports:
+      - "${LAB_IP}:21217:21217/tcp"
+    networks: [management, protocol]
+networks:
+  api: {}
+  management:
+    internal: true
+  protocol: {}
+volumes:
+  console_data: {}
+  hbbs_data: {}
+  hbbr_data: {}
