@@ -46,4 +46,24 @@ edit('nginx.conf.template',s=>{
   const page='    if ($uri ~* "^/(servers|web-client|settings/(server-management|web-client))(/|$)") { return 404; }\n';
   return exact(s,'    index index.html;','    index index.html;\n'+deny+page);
 });
+
+// OSS mode has no browser remote-control route or worker. Keep the PWA
+// service worker's content identity and release metadata, not the remote worker.
+edit('package.json', s => exact(s,
+  'max build && node scripts/write-web-client-manifest.cjs && node scripts/write-build-info.mjs',
+  'max build && node scripts/finalize-oss.cjs && node scripts/write-build-info.mjs'));
+fs.writeFileSync(path.join(root,'scripts/finalize-oss.cjs'), `const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const dist = path.join(root, 'dist');
+const { buildIdentity } = require('./build-identity.cjs');
+const { writeServiceWorkerIdentity, sourceNotice } = require('./write-web-client-manifest.cjs');
+if (!fs.existsSync(path.join(dist, 'index.html'))) throw Error('Missing page build');
+if (fs.readdirSync(dist).some(n => /-worker(?:\\.[a-f0-9]+)?\\.js$/.test(n) || n === 'web-client-worker.json')) throw Error('Unexpected remote-control worker; clean output and review imports');
+writeServiceWorkerIdentity(dist, buildIdentity(root));
+const notices = ['vendor/rustdesk-protocol/NOTICE.md','vendor/rustdesk-protocol/source.json','vendor/rustdesk-protocol/LICENCE.upstream','docs/web-client/THIRD-PARTY-NOTICES.txt'].map(p => fs.readFileSync(path.join(root,p),'utf8'));
+fs.writeFileSync(path.join(dist,'web-client-licenses.txt'), [sourceNotice(), ...notices].join('\\n\\n'));
+console.log('OSS postbuild: PWA identity and notices written; no remote-control worker');
+`);
+
 console.log('OSS ingress and UI policy applied');
