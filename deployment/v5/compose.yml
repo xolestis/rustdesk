@@ -28,7 +28,7 @@ services:
         condition: service_healthy
   hbbs:
     image: databk/rustdesk-server@sha256:9f0950d5dbc6b4a3b702a5aab510abb9e5ac2c9dbf01796a48c6de8be3140b6a
-    command: ["hbbs", "-r", "${LAB_IP:?Required}:21217", "-p", "21216"]
+    command: ["hbbs", "-r", "${LAB_IP:?Required}:21217"]
     working_dir: /data
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
@@ -41,13 +41,13 @@ services:
     volumes:
       - hbbs_data:/data
     ports:
-      - "${LAB_IP}:21215:21215/tcp"
-      - "${LAB_IP}:21216:21216/tcp"
-      - "${LAB_IP}:21216:21216/udp"
+      - "${LAB_IP}:21215:21115/tcp"
+      - "${LAB_IP}:21216:21116/tcp"
+      - "${LAB_IP}:21216:21116/udp"
     networks: [management, protocol]
   hbbr:
     image: databk/rustdesk-server@sha256:9f0950d5dbc6b4a3b702a5aab510abb9e5ac2c9dbf01796a48c6de8be3140b6a
-    command: ["hbbr", "-p", "21217"]
+    command: ["hbbr"]
     working_dir: /data
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
@@ -61,7 +61,7 @@ services:
     volumes:
       - hbbr_data:/data
     ports:
-      - "${LAB_IP}:21217:21217/tcp"
+      - "${LAB_IP}:21217:21117/tcp"
     networks: [management, protocol]
 networks:
   api: {}
