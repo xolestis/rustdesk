@@ -1,0 +1,61 @@
+# Separate OSS lab; never use the previous Compose project name.
+name: sindora-oss-lab
+services:
+  backend:
+    image: databk/rustdesk-console@sha256:48270c67602b252f82f8b3e4741e3b63738a25b10b045bf366b502aab7433cb0
+    pull_policy: never
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set a new lab JWT secret}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set a new lab admin password}
+      DB_TYPE: sqlite
+      DB_MIGRATE_ON_START: "1"
+    volumes:
+      - console_data:/data
+    networks: [api]
+  web:
+    image: sindora-console-web:oss-v4
+    pull_policy: never
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      BACKEND_URL: http://backend:3000
+    ports:
+      - "192.168.10.161:21125:80"
+    networks: [api]
+    depends_on: [backend]
+  hbbs:
+    image: ${OSS_SERVER_IMAGE:?Pin the official 1.1.16 image digest}
+    pull_policy: never
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    command: ["hbbs", "-r", "192.168.10.161:21117"]
+    working_dir: /root
+    volumes:
+      - oss_data:/root
+    ports:
+      - "192.168.10.161:21115:21115/tcp"
+      - "192.168.10.161:21116:21116/tcp"
+      - "192.168.10.161:21116:21116/udp"
+    networks: [rustdesk]
+  hbbr:
+    image: ${OSS_SERVER_IMAGE:?Pin the official 1.1.16 image digest}
+    pull_policy: never
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    command: ["hbbr"]
+    working_dir: /root
+    volumes:
+      - oss_data:/root
+    ports:
+      - "192.168.10.161:21117:21117/tcp"
+    networks: [rustdesk]
+networks:
+  api: {}
+  rustdesk: {}
+volumes:
+  console_data: {}
+  oss_data: {}
