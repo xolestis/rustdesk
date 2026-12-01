@@ -16,8 +16,6 @@ x-native: &native
   <<: *harden
   image: ${SERVER_IMAGE:?Load sources.lock}
   working_dir: /data
-  healthcheck:
-    disable: true
 
 services:
   backend:
