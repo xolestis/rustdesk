@@ -88,7 +88,7 @@ services:
 
 secrets:
   admin_password:
-    environment: V6_ADMIN_PASSWORD
+    file: ./.lab/admin_password
 
 volumes:
   console_data:

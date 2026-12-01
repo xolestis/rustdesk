@@ -47,7 +47,7 @@ jobs:
           export V6_BROWSER_PATH
           trap 'bash lab.sh down' EXIT
           bash lab.sh up
-          docker compose --env-file .lab/settings.env -f compose.lab.yml ps
+          bash lab.sh ps
           python3 -u test/lab.py 2>&1 | tee artifacts/integration-oss.txt
       - name: Scanner les images V6 et les sources
         if: always()

@@ -13,7 +13,7 @@ docker load -i /chemin/vers/sindora-v6-images.tar.gz
 bash deployment/v6/lab.sh up
 ```
 
-Ouvrir [la console LAB](http://127.0.0.1:21226). Le compte initial est `admin`. Le secret initial est généré dans `deployment/v6/.lab/settings.env`. Le fichier est local et exclu de Git. La capture des journaux est faite au démarrage. Pour actualiser les journaux tant que le LAB tourne, lancer la commande suivante dans un autre terminal.
+Ouvrir [la console LAB](http://127.0.0.1:21226). Le compte initial est `admin`. Le secret initial est généré dans `deployment/v6/.lab/admin_password`, dans un dossier privé et exclu de Git. La capture des journaux est faite au démarrage. Pour actualiser les journaux tant que le LAB tourne, lancer la commande suivante dans un autre terminal.
 
 ```bash
 bash deployment/v6/lab.sh watch-logs
@@ -75,8 +75,8 @@ export OSS_IMAGE V6_TAG=$(git rev-parse --short=12 HEAD)
 Sauvegarder et vérifier une restauration isolée avec les deux commandes suivantes.
 
 ```bash
-docker compose --env-file .lab/settings.env -f compose.lab.yml exec -T console node /app/backup.mjs save /data/console.sqlite /data/backup-lab.sqlite
-docker compose --env-file .lab/settings.env -f compose.lab.yml exec -T console node /app/backup.mjs restore /data/backup-lab.sqlite /data/console-restored.sqlite
+docker compose -f compose.lab.yml exec -T console node /app/backup.mjs save /data/console.sqlite /data/backup-lab.sqlite
+docker compose -f compose.lab.yml exec -T console node /app/backup.mjs restore /data/backup-lab.sqlite /data/console-restored.sqlite
 ```
 
 Exporter le fichier de sauvegarde dans un dossier protégé. Pour une reprise de la console, arrêter l’instance V6, restaurer vers une base neuve dans un volume V6 dédié et démarrer une instance de qualification sur ce volume. Conserver la base antérieure et son volume. La recette automatisée vérifie la base restaurée et les sessions invalidées.

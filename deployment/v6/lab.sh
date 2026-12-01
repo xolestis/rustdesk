@@ -4,15 +4,19 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 source sources.lock
 umask 077
 mkdir -p .lab/logs
+chmod 700 .lab
 chmod 755 .lab/logs
 revision=$(git rev-parse --verify HEAD)
 tag=${V6_TAG:-${revision:0:12}}
-if [[ ! -e .lab/settings.env ]]; then
-  ( set -o noclobber; printf 'V6_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 32)" > .lab/settings.env )
+if [[ ! -e .lab/admin_password ]]; then
+  password=$(openssl rand -hex 32)
+  ( set -o noclobber; printf '%s\n' "$password" > .lab/admin_password )
+  unset password
 fi
-unset V6_ADMIN_PASSWORD
+[[ -f .lab/admin_password && ! -L .lab/admin_password ]]
+chmod 444 .lab/admin_password
 export V6_TAG="$tag" OSS_IMAGE
-stack=(docker compose --project-name sindora-v6-oss-lab --env-file .lab/settings.env --file compose.lab.yml)
+stack=(docker compose --project-name sindora-v6-oss-lab --file compose.lab.yml)
 capture() {
   local name id target temporary
   for name in hbbs hbbr; do
@@ -36,9 +40,13 @@ capture() {
 case "${1:-}" in
   up)
     "${stack[@]}" config --quiet
-    "${stack[@]}" up -d --wait --wait-timeout 90
+    if ! "${stack[@]}" up -d --wait --wait-timeout 90; then
+      "${stack[@]}" ps -a >&2
+      "${stack[@]}" logs --tail 25 console collector exporter >&2
+      exit 1
+    fi
     capture
-    printf '%s\n' 'Console LAB http://127.0.0.1:21226 · compte admin · mot de passe dans .lab/settings.env'
+    printf '%s\n' 'Console LAB http://127.0.0.1:21226 · compte admin · mot de passe dans .lab/admin_password'
     ;;
   logs) capture ;;
   watch-logs)

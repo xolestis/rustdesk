@@ -138,7 +138,7 @@ def docker(*args, **kwargs):
 
 
 def compose(*args, **kwargs):
-    return docker('compose','--file','compose.lab.yml','--env-file','.lab/settings.env',*args, **kwargs)
+    return docker('compose','--file','compose.lab.yml',*args, **kwargs)
 
 
 def run(browser_password, capture, native_logs, export, backup_verify):
@@ -215,8 +215,7 @@ def run(browser_password, capture, native_logs, export, backup_verify):
 
 
 def container():
-    source = (ROOT/'.lab/settings.env').read_text()
-    password = source.strip().split('=',1)[1]
+    password = (ROOT/'.lab/admin_password').read_text().strip()
     commands = ['bash',str(ROOT/'lab.sh'),'logs']
     def capture():
         subprocess.run(commands, check=True, stdout=subprocess.DEVNULL)
@@ -240,11 +239,13 @@ def container():
         name = compose('ps','-q',service).strip()
         cfg = json.loads(docker('inspect',name))[0]
         mounts = {m['Destination']:m for m in cfg['Mounts']}
-        assert set(mounts) <= targets and all(mounts[target]['RW'] is False for target in mounts
-          if target in ({'/state'} if service == 'console' else {'/registry','/logs','/input'} if service=='collector' else {'/registry'}))
+        assert set(mounts) == targets and all(mounts[target]['RW'] is False for target in mounts
+          if target in ({'/state','/run/secrets/admin_password'} if service == 'console' else {'/logs','/input'} if service=='collector' else {'/registry'}))
         assert cfg['Config']['User']=='1000:1000'
         assert cfg['HostConfig']['Privileged'] is False and cfg['HostConfig']['ReadonlyRootfs']
         assert 'ALL' in cfg['HostConfig']['CapDrop']
+        assert cfg['HostConfig']['NetworkMode'] == {'console':'sindora-v6-oss-lab_browser',
+          'collector':'sindora-v6-oss-lab_native','exporter':'none'}[service]
         assert not any('V6_ADMIN_PASSWORD=' in e for e in cfg['Config']['Env'])
     assert compose('exec','-T','collector','node','-e',"const f=require('fs');for(const p of ['/run/secrets/admin_password','/root/id_ed25519','/var/run/docker.sock'])if(f.existsSync(p))process.exit(1)").strip()==''
     step('droits des trois conteneurs, absence de docker.sock et ACL du secret console')
