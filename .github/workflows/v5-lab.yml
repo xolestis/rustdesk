@@ -1,0 +1,118 @@
+name: Sindora RustDesk V5 LAB
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [v5-managed-qualification]
+    paths: ['deployment/v5/**', '.github/workflows/v5-lab.yml']
+  pull_request:
+    paths: ['deployment/v5/**', '.github/workflows/v5-lab.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: deployment/v5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - name: Build and archive
+        run: |
+          set -o pipefail
+          mkdir -p artifacts
+          bash build.sh 2>&1 | tee artifacts/build.log
+      - name: Type checking, lint and regression tests
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/checks"
+          tar -xzf artifacts/sindora-source.tar.gz -C "$RUNNER_TEMP/checks"
+          (
+            cd "$RUNNER_TEMP/checks/backend"
+            npm ci --no-fund --no-audit
+            npx tsc --noEmit
+            npx eslint src/app.module.ts src/application.ts src/modules/server-management/server-management-settings.service.ts
+            npm test -- --runInBand
+          ) 2>&1 | tee artifacts/backend-checks.txt
+          (
+            cd "$RUNNER_TEMP/checks/frontend"
+            HUSKY=0 npm ci --no-fund --no-audit
+            npm run tsc
+            npx biome lint src/access.ts src/pages/devices/index.tsx src/pages/devices/components/DeletedDevices.tsx src/pages/audits/conn/index.tsx
+            npm test -- --runInBand --testPathPatterns='(devices|server|pwa-update)'
+          ) 2>&1 | tee artifacts/frontend-checks.txt
+      - name: Integration on four services
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          mkdir -p .lab-private
+          {
+            printf 'LAB_IP=127.0.0.1\nV5_IMAGE_TAG=%s\n' "$(git rev-parse --short=12 HEAD)"
+            for key in JWT_SECRET ADMIN_PASSWORD SERVER_MANAGEMENT_TOKEN; do
+              printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
+            done
+          } > .lab-private/lab.env
+          compose=(docker compose --env-file sources.lock --env-file .lab-private/lab.env)
+          trap '"${compose[@]}" down --timeout 10' EXIT
+          "${compose[@]}" config --quiet
+          "${compose[@]}" config --format json | jq -e '
+            .networks.management.internal and .networks.api.internal and
+            (.services.backend.ports == null) and (.services.web.environment == null) and
+            ([.services[].volumes[]? | .type] | all(. == "volume")) and
+            ([.services[].ports[]? | .target] | sort == [8080,21115,21116,21116,21117])'
+          "${compose[@]}" up -d --wait --wait-timeout 110
+          "${compose[@]}" exec -T web nginx -t
+          "${compose[@]}" exec -T backend node /app/sindora-verify.mjs
+          "${compose[@]}" ps
+          for service in hbbs hbbr backend web; do
+            id=$("${compose[@]}" ps -q "$service")
+            docker inspect --format '{{.Name}} {{.Config.User}} {{.HostConfig.Privileged}} {{.HostConfig.SecurityOpt}} {{.HostConfig.CapDrop}} {{json .HostConfig.PortBindings}}' "$id"
+          done | tee artifacts/runtime.txt
+          LAB_WEB_URL=http://127.0.0.1:21225 node --env-file=.lab-private/lab.env test/integration.mjs | tee artifacts/integration.txt
+          "${compose[@]}" restart
+          "${compose[@]}" exec -T backend node /app/sindora-verify.mjs
+      - name: Fetch Trivy
+        if: always()
+        run: |
+          mkdir -p artifacts
+          gh release download v0.69.3 --repo aquasecurity/trivy --pattern trivy_0.69.3_Linux-64bit.tar.gz --pattern trivy_0.69.3_checksums.txt --dir "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          grep ' trivy_0.69.3_Linux-64bit.tar.gz$' trivy_0.69.3_checksums.txt | sha256sum --check
+          tar -xzf trivy_0.69.3_Linux-64bit.tar.gz trivy
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Scan images, source lockfiles and secrets
+        if: always()
+        run: |
+          test -f artifacts/sindora-source.tar.gz
+          mkdir -p "$RUNNER_TEMP/source"
+          tar -xzf artifacts/sindora-source.tar.gz -C "$RUNNER_TEMP/source"
+          scanner="$RUNNER_TEMP/trivy"
+          source sources.lock
+          tag=$(git rev-parse --short=12 HEAD)
+          "$scanner" fs --scanners secret --format json --output artifacts/kit-secrets.json "$RUNNER_TEMP/source/kit"
+          failed=0
+          for component in frontend backend server; do
+            "$scanner" fs --scanners vuln,license --format json --output "artifacts/$component-lockfiles.json" "$RUNNER_TEMP/source/$component" || failed=1
+          done
+          for entry in "backend sindora-console-backend:$tag" "web sindora-console-web:$tag" "native $SERVER_IMAGE"; do
+            read -r name image <<< "$entry"
+            "$scanner" image --scanners vuln --format json --output "artifacts/$name-image.json" "$image" || failed=1
+            "$scanner" image --format cyclonedx --output "artifacts/$name-sbom.json" "$image" || failed=1
+          done
+          test "$failed" = 0
+          jq -es '[.[] | .Results[]? | (.Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL")), .Secrets[]?] | length == 0' artifacts/*-lockfiles.json artifacts/*-image.json artifacts/kit-secrets.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sindora-v5-lab-${{ github.sha }}
+          path: deployment/v5/artifacts
+          if-no-files-found: error
+          retention-days: 30

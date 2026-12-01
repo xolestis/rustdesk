@@ -1,73 +1,104 @@
 name: sindora-v5-lab
+
+x-harden: &harden
+  restart: unless-stopped
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+x-native: &native
+  <<: *harden
+  image: ${SERVER_IMAGE:?Load sources.lock}
+  working_dir: /data
+  healthcheck:
+    disable: true
+
 services:
   backend:
-    image: sindora-console-backend:managed-v5
+    <<: *harden
+    image: sindora-console-backend:${V5_IMAGE_TAG:?Load .lab.env}
     pull_policy: never
-    restart: unless-stopped
-    security_opt: ["no-new-privileges:true"]
+    user: "1000:1000"
     environment:
-      JWT_SECRET: ${JWT_SECRET:?Required}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Required}
+      JWT_SECRET: ${JWT_SECRET:?Load .lab.env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Load .lab.env}
+      SINDORA_WEB_ORIGIN: http://${LAB_IP:?Load .lab.env}:21225
+      SINDORA_MANAGEMENT_ORIGIN: http://hbbs-management:21120
+      SINDORA_MANAGEMENT_TOKEN: ${SERVER_MANAGEMENT_TOKEN:?Load .lab.env}
+      NODE_ENV: production
+      PORT: "3000"
+      DATA_DIR: /data
+      HOME: /data
       DB_TYPE: sqlite
-      DB_MIGRATE_ON_START: "1"
+    tmpfs: [/tmp]
     volumes:
       - console_data:/data
     networks: [api, management]
+
   web:
-    image: sindora-console-web:managed-v5
+    <<: *harden
+    image: sindora-console-web:${V5_IMAGE_TAG:?Load .lab.env}
     pull_policy: never
-    restart: unless-stopped
-    security_opt: ["no-new-privileges:true"]
-    environment:
-      BACKEND_URL: http://backend:3000
+    user: "101:101"
+    tmpfs: [/tmp]
     ports:
-      - "${LAB_IP:?Required}:21225:80"
-    networks: [api]
+      - "${LAB_IP:?Load .lab.env}:21225:8080/tcp"
+    networks: [api, ingress]
     depends_on:
       backend:
         condition: service_healthy
+
   hbbs:
-    image: databk/rustdesk-server@sha256:9f0950d5dbc6b4a3b702a5aab510abb9e5ac2c9dbf01796a48c6de8be3140b6a
-    command: ["hbbs", "-r", "${LAB_IP:?Required}:21217"]
-    working_dir: /data
-    restart: unless-stopped
-    security_opt: ["no-new-privileges:true"]
-    cap_drop: [ALL]
+    <<: *native
+    entrypoint: [/usr/bin/hbbs]
+    command: ["-r", "${LAB_IP:?Load .lab.env}:${LAB_RELAY_PORT:-21217}", "-k", "-"]
     environment:
       HOME: /data
-      RD_MANAGEMENT_BIND: 0.0.0.0:21120
-      RD_MANAGEMENT_TOKEN: ${SERVER_MANAGEMENT_TOKEN:?Required}
+      RD_MANAGEMENT_BIND: hbbs-management:21120
+      RD_MANAGEMENT_TOKEN: ${SERVER_MANAGEMENT_TOKEN:?Load .lab.env}
       RD_MANAGEMENT_DIR: /data/management
     volumes:
       - hbbs_data:/data
     ports:
-      - "${LAB_IP}:21215:21115/tcp"
-      - "${LAB_IP}:21216:21116/tcp"
-      - "${LAB_IP}:21216:21116/udp"
-    networks: [management, protocol]
+      - "${LAB_IP:?Load .lab.env}:${LAB_NAT_PORT:-21215}:21115/tcp"
+      - "${LAB_IP:?Load .lab.env}:${LAB_ID_PORT:-21216}:21116/tcp"
+      - "${LAB_IP:?Load .lab.env}:${LAB_ID_PORT:-21216}:21116/udp"
+    networks:
+      management:
+        aliases: [hbbs-management]
+      protocol: {}
+
   hbbr:
-    image: databk/rustdesk-server@sha256:9f0950d5dbc6b4a3b702a5aab510abb9e5ac2c9dbf01796a48c6de8be3140b6a
-    command: ["hbbr"]
-    working_dir: /data
-    restart: unless-stopped
-    security_opt: ["no-new-privileges:true"]
-    cap_drop: [ALL]
+    <<: *native
+    entrypoint: [/usr/bin/hbbr]
+    command: []
     environment:
       HOME: /data
-      RD_HBBS_API_URL: ws://hbbs:21120/v1/control
-      RD_MANAGEMENT_TOKEN: ${SERVER_MANAGEMENT_TOKEN:?Required}
+      RD_HBBS_API_URL: ws://hbbs-management:21120/v1/control
+      RD_MANAGEMENT_TOKEN: ${SERVER_MANAGEMENT_TOKEN:?Load .lab.env}
       RD_RELAY_ID: relay-v5
-      RD_RELAY_ADDRESS: "${LAB_IP}:21217"
+      RD_RELAY_ADDRESS: "${LAB_IP:?Load .lab.env}:${LAB_RELAY_PORT:-21217}"
     volumes:
       - hbbr_data:/data
     ports:
-      - "${LAB_IP}:21217:21117/tcp"
+      - "${LAB_IP:?Load .lab.env}:${LAB_RELAY_PORT:-21217}:21117/tcp"
     networks: [management, protocol]
+    depends_on: [hbbs]
+
 networks:
-  api: {}
+  api:
+    internal: true
   management:
     internal: true
+  ingress: {}
   protocol: {}
+
 volumes:
   console_data: {}
   hbbs_data: {}

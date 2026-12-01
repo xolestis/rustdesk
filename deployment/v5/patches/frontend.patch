@@ -1,0 +1,822 @@
+diff --git a/config/config.ts b/config/config.ts
+index 3f3614b..3c9aaae 100644
+--- a/config/config.ts
++++ b/config/config.ts
+@@ -33,7 +33,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
+   fastRefresh: true,
+   model: {},
+   initialState: {},
+-  title: 'RustDesk Console',
++  title: 'Console Sindora',
+   favicons: [`${PUBLIC_PATH}logo.svg`],
+   layout: {
+     locale: true,
+@@ -54,6 +54,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
+       theme: {
+         cssVar: true,
+         token: {
++          colorPrimary: "#52723b",
+           fontFamily:
+             "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+         },
+@@ -65,11 +66,11 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
+   headScripts: [{ src: `${PUBLIC_PATH}scripts/loading.js`, async: true }],
+   links: [{ rel: 'manifest', href: `${PUBLIC_PATH}manifest.json` }],
+   metas: [
+-    { name: 'theme-color', content: '#1890ff' },
+-    { name: 'application-name', content: 'RustDesk Console' },
++    { name: 'theme-color', content: '#52723b' },
++    { name: 'application-name', content: 'Console Sindora' },
+     { name: 'apple-mobile-web-app-capable', content: 'yes' },
+     { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
+-    { name: 'apple-mobile-web-app-title', content: 'RustDesk Console' },
++    { name: 'apple-mobile-web-app-title', content: 'Console Sindora' },
+     { name: 'mobile-web-app-capable', content: 'yes' },
+   ],
+   presets: ['umi-presets-pro'],
+@@ -79,6 +80,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
+   esbuildMinifyIIFE: true,
+   requestRecord: {},
+   define: {
++    SINDORA_NATIVE_ONLY: true,
+     APP_PUBLIC_PATH: PUBLIC_PATH,
+     WEB_CLIENT_BUILD_ID: buildIdentity(path.resolve(__dirname, '..')),
+     'process.env.CI': process.env.CI,
+diff --git a/config/defaultSettings.ts b/config/defaultSettings.ts
+index 7df79d2..e6ac909 100644
+--- a/config/defaultSettings.ts
++++ b/config/defaultSettings.ts
+@@ -5,18 +5,18 @@ const Settings: ProLayoutProps & {
+   logo?: string;
+ } = {
+   navTheme: 'light',
+-  colorPrimary: '#1890ff',
++  colorPrimary: '#52723b',
+   layout: 'mix',
+   contentWidth: 'Fluid',
+   fixedHeader: true,
+   fixSiderbar: true,
+   colorWeak: false,
+-  title: 'RustDesk Console',
++  title: 'Console Sindora',
+   pwa: true,
+   logo: '/logo.svg',
+   iconfontUrl: '',
+   token: {
+-    colorPrimary: '#1890ff',
++    colorPrimary: '#52723b',
+   },
+ };
+ 
+diff --git a/config/routes.ts b/config/routes.ts
+index fec9e6e..e198bc0 100644
+--- a/config/routes.ts
++++ b/config/routes.ts
+@@ -49,13 +49,6 @@ export default [
+     access: 'canDevicesView',
+     component: './devices',
+   },
+-  {
+-    path: '/web-client',
+-    name: 'webClient',
+-    icon: 'global',
+-    access: 'canWebClientConnect',
+-    component: './web-client',
+-  },
+   {
+     path: '/address-book',
+     name: 'addressBook',
+@@ -186,13 +179,6 @@ export default [
+     access: 'canStrategiesAccess',
+     component: './strategy',
+   },
+-  {
+-    path: '/custom-client',
+-    name: 'customClients',
+-    icon: 'form',
+-    access: 'canAdmin',
+-    component: './custom-client',
+-  },
+   {
+     path: '/settings',
+     name: 'settings',
+@@ -227,18 +213,6 @@ export default [
+         path: '/settings/ldap',
+         component: './settings/ldap',
+       },
+-      {
+-        name: 'webClient',
+-        icon: 'global',
+-        path: '/settings/web-client',
+-        component: './settings/web-client',
+-      },
+-      {
+-        name: 'serverManagement',
+-        icon: 'cloudServer',
+-        path: '/settings/server-management',
+-        component: './settings/server-management',
+-      },
+     ],
+   },
+   {
+diff --git a/package.json b/package.json
+index 9a89cea..3aea4ef 100644
+--- a/package.json
++++ b/package.json
+@@ -27,7 +27,7 @@
+   "scripts": {
+     "analyze": "cross-env ANALYZE=1 max build",
+     "biome:lint": "npx @biomejs/biome lint",
+-    "build": "max build && node scripts/write-web-client-manifest.cjs && node scripts/write-build-info.mjs",
++    "build": "max build && node scripts/finalize-sindora.cjs && node scripts/write-build-info.mjs",
+     "deploy": "npm run build && npm run gh-pages",
+     "dev": "npm run start:dev",
+     "gh-pages": "gh-pages -d dist",
+diff --git a/public/logo.svg b/public/logo.svg
+index 965218c..5bc54de 100644
+--- a/public/logo.svg
++++ b/public/logo.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" width="26" height="26" style="isolation:isolate" viewBox="66.993 897.484 26 26"><defs><linearGradient xlink:href="#a" id="b" x1=".148" x2=".845" y1=".851" y2=".154" gradientTransform="matrix(26.00048 0 0 25.99935 66.993 897.485)" gradientUnits="userSpaceOnUse"/></defs><linearGradient id="a" x1=".148" x2=".845" y1=".851" y2=".154" gradientTransform="matrix(26.301 0 0 26.331 90.674 911.757)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#004ba6" style="stop-color:#0071ff;stop-opacity:1"/><stop offset="1" stop-color="#00bfe1" style="stop-color:#00bfe1;stop-opacity:1"/></linearGradient><path fill="url(#a)" d="m89.318 903.552-2.135 2.122c-.376.337-.558.879-.347 1.337 1.422 2.976.882 6.524-1.452 8.856-2.335 2.331-5.887 2.87-8.866 1.449-.439-.197-.954-.03-1.292.312l-2.17 2.167a1.154 1.154 0 0 0 .208 1.81 13.005 13.005 0 0 0 15.91-1.912 12.97 12.97 0 0 0 1.956-15.887 1.154 1.154 0 0 0-1.812-.254zm-18.467-2.305a12.969 12.969 0 0 0-2.02 15.885 1.154 1.154 0 0 0 1.812.254l2.124-2.11c.385-.336.572-.884.359-1.348-1.423-2.976-.884-6.524 1.451-8.856 2.334-2.332 5.887-2.871 8.866-1.45.434.194.942.033 1.281-.3l2.182-2.18a1.152 1.152 0 0 0-.208-1.81 13.009 13.009 0 0 0-15.893 1.973z" style="fill:url(#b);stroke-width:.987988"/></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 195 194"><path fill="#93b06d" fill-rule="evenodd" d="M160,38 168,37 173,41 173,50 171,53 169,54 161,54 158,52 157,50 157,42ZM95,34 109,35 110,36 117,37 125,41 130,46 130,56 125,60 112,53 106,51 92,51 85,54 82,57 79,64 79,70 83,78 89,83 118,97 124,101 133,111 137,122 137,136 136,137 135,143 130,152 125,157 119,161 115,162 112,164 103,165 102,166 90,166 89,165 84,165 83,164 80,164 71,161 63,157 59,153 57,147 58,145 58,141 61,138 65,138 77,145 86,148 103,148 113,143 117,138 118,132 119,131 119,126 118,125 118,122 116,119 107,111 97,106 95,106 75,95 65,84 61,73 61,62 62,61 63,55 67,48 76,40 85,36 94,35ZM93,2 92,3 78,4 77,5 74,5 62,9 45,18 37,24 25,36 19,44 10,61 6,73 6,76 5,77 4,91 3,92 3,102 4,103 5,117 6,118 6,121 10,133 19,150 25,158 37,170 45,176 62,185 74,189 77,189 78,190 92,191 93,192 103,192 104,191 118,190 119,189 122,189 134,185 151,176 164,165 162,165 159,163 159,74 161,72 170,72 172,75 172,156 180,145 186,133 190,121 191,112 192,111 192,103 193,102 193,92 192,91 191,77 190,76 190,73 186,61 177,44 171,36 159,24 151,18 134,9 122,5 119,5 118,4 104,3 103,2Z"/></svg>
+\ No newline at end of file
+diff --git a/public/manifest.json b/public/manifest.json
+index 36ef094..c6c06f9 100644
+--- a/public/manifest.json
++++ b/public/manifest.json
+@@ -1,15 +1,18 @@
+ {
+-  "name": "RustDesk Console",
+-  "short_name": "RustDesk",
+-  "description": "Web frontend for RustDesk Console",
++  "name": "Console Sindora",
++  "short_name": "Sindora",
++  "description": "Console de gestion des accès à distance",
+   "lang": "en-US",
+   "start_url": "./",
+   "scope": "./",
+   "display": "standalone",
+   "orientation": "any",
+-  "theme_color": "#1890ff",
++  "theme_color": "#52723b",
+   "background_color": "#ffffff",
+-  "categories": ["productivity", "utilities"],
++  "categories": [
++    "productivity",
++    "utilities"
++  ],
+   "icons": [
+     {
+       "src": "logo.svg",
+diff --git a/public/sindora-logo.svg b/public/sindora-logo.svg
+new file mode 100644
+index 0000000..46b0170
+--- /dev/null
++++ b/public/sindora-logo.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 632 191"><path fill="#93b06d" fill-rule="evenodd" d="M621,118 622,119 622,139 614,147 610,150 601,154 590,154 585,152 581,149 577,142 577,132 579,128 585,122 597,118ZM433,79 449,79 452,81 456,82 463,88 468,96 468,99 470,103 470,108 471,109 471,123 470,124 470,129 467,138 465,140 464,143 459,148 449,153 437,154 436,153 431,153 428,151 426,151 423,149 415,140 411,128 410,113 411,112 411,105 412,104 412,101 414,95 417,90 424,83ZM333,78 341,79 347,82 363,97 363,135 357,141 357,142 349,149 339,154 328,154 323,152 315,144 311,136 311,132 309,126 309,107 310,106 310,101 312,95 316,88 323,81 325,81 328,79 332,79ZM574,77 570,81 570,86 571,87 574,87 576,85 584,81 590,79 596,79 597,78 607,79 614,82 618,86 621,93 622,109 621,110 601,110 600,111 593,111 592,112 589,112 583,114 577,117 572,121 567,130 567,135 566,136 567,145 570,152 575,157 583,161 586,161 587,162 601,162 611,158 617,154 622,149 623,150 623,160 624,161 630,161 631,160 631,92 627,81 621,75 615,72 604,71 603,70 590,71 589,72 586,72 580,74ZM553,72 546,71 545,70 536,71 530,74 523,81 519,87 517,86 517,72 515,71 511,71 508,73 508,160 509,161 517,161 518,160 518,101 526,89 533,82 540,79 544,79 545,80 548,80 554,82 555,80 555,75ZM437,70 436,71 431,71 430,72 424,73 417,77 411,83 410,83 406,89 402,99 401,108 400,109 400,126 401,127 402,136 406,145 416,156 419,157 421,159 427,161 430,161 431,162 448,162 449,161 456,160 465,155 474,145 478,137 479,131 480,130 480,126 481,125 481,105 480,104 479,96 475,87 466,77 459,73 456,73 452,71ZM256,73 250,71 244,71 243,70 234,71 223,76 213,85 211,84 211,72 209,71 205,71 202,73 202,160 203,161 211,161 212,160 212,97 226,83 233,79 236,79 237,78 243,78 251,81 256,86 259,91 260,98 261,99 261,160 262,161 270,161 271,160 271,99 270,98 270,93 265,81ZM157,36 165,35 170,39 170,48 168,51 166,52 158,52 155,50 154,48 154,40ZM92,32 106,33 107,34 114,35 122,39 127,44 127,54 122,58 109,51 103,49 89,49 82,52 79,55 76,62 76,68 80,76 86,81 115,95 121,99 130,109 134,120 134,134 133,135 132,141 127,150 122,155 116,159 112,160 109,162 100,163 99,164 87,164 86,163 81,163 80,162 77,162 68,159 60,155 56,151 54,145 55,143 55,139 58,136 62,136 74,143 83,146 100,146 110,141 114,136 115,130 116,129 116,124 115,123 115,120 113,117 104,109 94,104 92,104 72,93 62,82 58,71 58,60 59,59 60,53 64,46 73,38 82,34 91,33ZM372,30 369,30 368,29 363,30 363,83 362,84 357,79 346,72 339,71 338,70 325,71 316,75 308,82 301,96 300,105 299,106 299,129 300,130 301,138 306,149 310,154 315,158 321,161 324,161 325,162 339,162 345,160 355,154 362,147 364,148 364,161 372,161ZM90,0 89,1 75,2 74,3 71,3 59,7 42,16 34,22 22,34 16,42 7,59 3,71 3,74 2,75 1,89 0,90 0,100 1,101 2,115 3,116 3,119 7,131 16,148 22,156 34,168 42,174 59,183 71,187 74,187 75,188 89,189 90,190 100,190 101,189 115,188 116,187 119,187 131,183 148,174 161,163 159,163 156,161 156,72 158,70 167,70 169,73 169,154 177,143 183,131 187,119 188,110 189,109 189,101 190,100 190,90 189,89 188,75 187,74 187,71 183,59 174,42 168,34 156,22 148,16 131,7 119,3 116,3 115,2 101,1 100,0Z"/></svg>
+\ No newline at end of file
+diff --git a/scripts/finalize-sindora.cjs b/scripts/finalize-sindora.cjs
+new file mode 100644
+index 0000000..0a2f6ba
+--- /dev/null
++++ b/scripts/finalize-sindora.cjs
+@@ -0,0 +1,11 @@
++const fs = require('node:fs');
++const path = require('node:path');
++const { buildIdentity } = require('./build-identity.cjs');
++const { writeServiceWorkerIdentity } = require('./write-web-client-manifest.cjs');
++
++const root = path.resolve(__dirname, '..');
++const dist = path.join(root, 'dist');
++if (!fs.existsSync(path.join(dist, 'index.html'))) throw new Error('Missing web build');
++if (fs.readdirSync(dist).some((name) => /-worker(?:\.[a-f0-9]+)?\.js$/.test(name)))
++  throw new Error('Browser remote-control worker found in the native-only build');
++writeServiceWorkerIdentity(dist, buildIdentity(root));
+diff --git a/src/access.ts b/src/access.ts
+index cb394fc..83c4bd3 100644
+--- a/src/access.ts
++++ b/src/access.ts
+@@ -35,6 +35,8 @@ export default function access(
+     canDevicesEdit: hasPermission('devices.edit'),
+     canDevicesStatus: hasPermission('devices.status'),
+     canDevicesDelete: hasPermission('devices.delete'),
++    canManageDeletedDevices: isSuperAdmin ||
++      initialState?.permissions?.scopes?.['devices.delete']?.scope_type === 'global',
+     canDevicesDisconnect,
+     canUsersView: hasPermission('users.view'),
+     canUsersCreate: hasPermission('users.create'),
+diff --git a/src/app.tsx b/src/app.tsx
+index 6fa83d6..c65225c 100644
+--- a/src/app.tsx
++++ b/src/app.tsx
+@@ -8,7 +8,6 @@ import {
+   AvatarDropdown,
+   AvatarName,
+   Footer,
+-  HeaderUpdateEntry,
+   SelectLang,
+   ThemeToggle,
+ } from '@/components';
+@@ -160,7 +159,6 @@ export const layout: RunTimeLayoutConfig = ({
+     actionsRender: () => [
+       <ThemeToggle key="ThemeToggle" />,
+       <SelectLang key="SelectLang" />,
+-      <HeaderUpdateEntry key="HeaderUpdateEntry" />,
+     ],
+     avatarProps: {
+       src: initialState?.currentUser?.avatar,
+diff --git a/src/components/DeviceSelectTable/columns.tsx b/src/components/DeviceSelectTable/columns.tsx
+index 61737b6..8185d20 100644
+--- a/src/components/DeviceSelectTable/columns.tsx
++++ b/src/components/DeviceSelectTable/columns.tsx
+@@ -20,7 +20,6 @@ import {
+   QqCircleFilled,
+ } from '@ant-design/icons';
+ import React from 'react';
+-import WebClientDeviceLink from '../WebClientDeviceLink';
+ 
+ const presenceAnomalyMessageId: Record<API.DevicePresenceAnomaly, string> = {
+   hbbs_online_console_offline:
+@@ -270,8 +269,6 @@ export const getDeviceColumns = (options?: {
+                 {record.id}
+               </Button>
+             </Dropdown>
+-            <WebClientDeviceLink id={record.id} />
+-            <WebClientDeviceLink id={record.id} mode="camera" autoConnect />
+           </span>
+         );
+       },
+diff --git a/src/components/Footer/index.tsx b/src/components/Footer/index.tsx
+index a15ccf1..1f72029 100644
+--- a/src/components/Footer/index.tsx
++++ b/src/components/Footer/index.tsx
+@@ -8,14 +8,19 @@ const Footer: React.FC = () => {
+       style={{
+         background: 'none',
+       }}
+-      copyright="2026 Data Block"
++      copyright="Sindora — Console d’administration | 2026 Data Block — AGPL-3.0"
+       links={[
+         {
+           key: 'github',
+-          title: <GithubOutlined />,
++          title: <><GithubOutlined /> Sources originales</>,
+           href: 'https://github.com/databk/rustdesk-console',
+           blankTarget: true,
+         },
++        {
++          key: 'sindora-source',
++          title: 'Code source correspondant',
++          href: '/sindora-source.tar.gz',
++        },
+       ]}
+     />
+   );
+diff --git a/src/locales/fr-FR/pages/audits.ts b/src/locales/fr-FR/pages/audits.ts
+index 7ca175c..c7493d4 100644
+--- a/src/locales/fr-FR/pages/audits.ts
++++ b/src/locales/fr-FR/pages/audits.ts
+@@ -47,6 +47,11 @@ export default {
+   'pages.audits.duration': 'Durée',
+   'pages.audits.note': 'Note',
+   'pages.audits.disconnect': 'Déconnecter',
++  'pages.audits.clientDisconnectQueued':
++    'Demande en attente du prochain heartbeat. Coupure non confirmée.',
++  'pages.audits.clientDisconnectRequest': 'Demander la déconnexion au client',
++  'pages.audits.clientDisconnectConfirm':
++    'Envoyer la demande au prochain heartbeat ? Une session directe nécessite la coopération du client.',
+   'pages.audits.disconnectSuccess': 'Déconnexion réussie !',
+   'pages.audits.disconnectFailed': 'La déconnexion a échoué !',
+   'pages.audits.disconnectConfirmTitle': "Confirmer l'opération",
+diff --git a/src/manifest.json b/src/manifest.json
+index b82f8b7..cb5b8c3 100644
+--- a/src/manifest.json
++++ b/src/manifest.json
+@@ -1,8 +1,8 @@
+ {
+-  "name": "RustDesk Console",
+-  "short_name": "RustDesk Console",
++  "name": "Console Sindora",
++  "short_name": "Sindora",
+   "display": "standalone",
+   "start_url": "./?utm_source=homescreen",
+-  "theme_color": "#002140",
++  "theme_color": "#52723b",
+   "background_color": "#001529"
+ }
+diff --git a/src/models/webClient.ts b/src/models/webClient.ts
+index ecf42ba..c1536f8 100644
+--- a/src/models/webClient.ts
++++ b/src/models/webClient.ts
+@@ -7,6 +7,8 @@ import {
+   webClientHttpStatus,
+ } from '@/services/rustdesk-console/webClient';
+ 
++declare const SINDORA_NATIVE_ONLY: boolean;
++
+ interface WebClientModel {
+   configuration: WebClientConfiguration | undefined;
+   loading: boolean;
+@@ -31,7 +33,7 @@ export default function useWebClient(): WebClientModel {
+     setConfiguration(undefined);
+     setUnavailable(false);
+     setForbidden(false);
+-    if (!owner) {
++    if (!owner || (typeof SINDORA_NATIVE_ONLY !== 'undefined' && SINDORA_NATIVE_ONLY)) {
+       setLoading(false);
+       return;
+     }
+diff --git a/src/pages/address-book/personal/components/PeerColumns.tsx b/src/pages/address-book/personal/components/PeerColumns.tsx
+index d23bf63..c8c21dc 100644
+--- a/src/pages/address-book/personal/components/PeerColumns.tsx
++++ b/src/pages/address-book/personal/components/PeerColumns.tsx
+@@ -3,7 +3,6 @@ import { FormattedMessage, useIntl } from '@umijs/max';
+ import { Button, Divider, Popconfirm, Space, Tag, Tooltip } from 'antd';
+ import { InfoCircleOutlined } from '@ant-design/icons';
+ import React from 'react';
+-import WebClientDeviceLink from '@/components/WebClientDeviceLink';
+ import { argbToHex, getOSIcon } from '../utils';
+ 
+ interface PeerColumnsOptions {
+@@ -54,7 +53,6 @@ export const usePeerColumns = (
+             )}
+             {osIcon && <>&nbsp;&nbsp;</>}
+             {record.id}
+-            <WebClientDeviceLink id={record.id} autoConnect />
+           </span>
+         );
+       },
+diff --git a/src/pages/audits/conn/index.tsx b/src/pages/audits/conn/index.tsx
+index d8da143..db32a87 100644
+--- a/src/pages/audits/conn/index.tsx
++++ b/src/pages/audits/conn/index.tsx
+@@ -71,8 +71,8 @@ const ConnectionAudit: React.FC = () => {
+       if (res.succ !== false) {
+         msgApi.success(
+           intl.formatMessage({
+-            id: 'pages.audits.disconnectSuccess',
+-            defaultMessage: 'Disconnect request submitted',
++            id: 'pages.audits.clientDisconnectQueued',
++            defaultMessage: 'Request queued for the next client heartbeat. Disconnection unconfirmed.',
+           }),
+         );
+         actionRef.current?.reload();
+@@ -195,8 +195,8 @@ const ConnectionAudit: React.FC = () => {
+             }}
+           >
+             <FormattedMessage
+-              id="pages.audits.disconnect"
+-              defaultMessage="Disconnect"
++              id="pages.audits.clientDisconnectRequest"
++              defaultMessage="Ask client to disconnect"
+             />
+           </Button>
+         ) : null,
+@@ -405,8 +405,8 @@ const ConnectionAudit: React.FC = () => {
+       >
+         <p>
+           <FormattedMessage
+-            id="pages.audits.disconnectConfirmTip"
+-            defaultMessage="Are you sure you want to disconnect this device?"
++            id="pages.audits.clientDisconnectConfirm"
++            defaultMessage="Send a request to the client at its next heartbeat? A direct connection requires client cooperation."
+           />
+         </p>
+       </Modal>
+diff --git a/src/pages/dashboard/DashboardContent.tsx b/src/pages/dashboard/DashboardContent.tsx
+index e89e7b6..8a526b3 100644
+--- a/src/pages/dashboard/DashboardContent.tsx
++++ b/src/pages/dashboard/DashboardContent.tsx
+@@ -353,7 +353,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                 defaultMessage: 'Total Users',
+               })}
+               total={data?.users.total || 0}
+-              icon={<UserOutlined style={{ color: '#1890ff' }} />}
++              icon={<UserOutlined style={{ color: '#52723b' }} />}
+               ringData={[
+                 {
+                   label: intl.formatMessage({
+@@ -361,7 +361,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                     defaultMessage: 'Admin',
+                   }),
+                   value: data?.users.admin || 0,
+-                  color: '#1890ff',
++                  color: '#52723b',
+                 },
+                 {
+                   label: intl.formatMessage({
+@@ -369,7 +369,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                     defaultMessage: 'Normal',
+                   }),
+                   value: data?.users.normal || 0,
+-                  color: '#91d5ff',
++                  color: '#dce8ce',
+                 },
+               ]}
+             />
+@@ -409,7 +409,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                 defaultMessage: 'Today Connections',
+               })}
+               total={data?.connections.today || 0}
+-              icon={<ApiOutlined style={{ color: '#722ed1' }} />}
++              icon={<ApiOutlined style={{ color: '#718a58' }} />}
+               ringData={[
+                 {
+                   label: intl.formatMessage({
+@@ -417,7 +417,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                     defaultMessage: 'Success',
+                   }),
+                   value: data?.connections.successCount || 0,
+-                  color: '#722ed1',
++                  color: '#718a58',
+                 },
+                 {
+                   label: intl.formatMessage({
+@@ -425,7 +425,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                     defaultMessage: 'Failed',
+                   }),
+                   value: data?.connections.failureCount || 0,
+-                  color: '#efdbff',
++                  color: '#e1e9d8',
+                 },
+               ]}
+             />
+@@ -437,7 +437,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                 defaultMessage: 'Today Transfers',
+               })}
+               total={data?.files.transferredToday || 0}
+-              icon={<FileOutlined style={{ color: '#13c2c2' }} />}
++              icon={<FileOutlined style={{ color: '#607a70' }} />}
+               ringData={[
+                 {
+                   label: intl.formatMessage({
+@@ -445,7 +445,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                     defaultMessage: 'Upload',
+                   }),
+                   value: data?.files.uploadToday || 0,
+-                  color: '#13c2c2',
++                  color: '#607a70',
+                 },
+                 {
+                   label: intl.formatMessage({
+@@ -453,7 +453,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                     defaultMessage: 'Download',
+                   }),
+                   value: data?.files.downloadToday || 0,
+-                  color: '#cff6f6',
++                  color: '#dce9e4',
+                 },
+               ]}
+             />
+@@ -477,7 +477,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+               <Row gutter={[16, 16]}>
+                 <Col span={12}>
+                   <CountItem
+-                    icon={<ContactsOutlined style={{ color: '#1890ff' }} />}
++                    icon={<ContactsOutlined style={{ color: '#52723b' }} />}
+                     label={
+                       <FormattedMessage
+                         id="pages.dashboard.addressBooks"
+@@ -501,7 +501,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                 </Col>
+                 <Col span={12}>
+                   <CountItem
+-                    icon={<SafetyOutlined style={{ color: '#722ed1' }} />}
++                    icon={<SafetyOutlined style={{ color: '#718a58' }} />}
+                     label={
+                       <FormattedMessage
+                         id="pages.dashboard.roles"
+@@ -513,7 +513,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                 </Col>
+                 <Col span={12}>
+                   <CountItem
+-                    icon={<SolutionOutlined style={{ color: '#13c2c2' }} />}
++                    icon={<SolutionOutlined style={{ color: '#607a70' }} />}
+                     label={
+                       <FormattedMessage
+                         id="pages.dashboard.strategies"
+diff --git a/src/pages/devices/components/DeletedDevices.tsx b/src/pages/devices/components/DeletedDevices.tsx
+new file mode 100644
+index 0000000..a244813
+--- /dev/null
++++ b/src/pages/devices/components/DeletedDevices.tsx
+@@ -0,0 +1,75 @@
++import {
++  getDeletedDevices,
++  restoreDeletedDevice,
++  type DeletedDevice,
++} from '@/services/rustdesk-console/device';
++import { Alert, App, Button, Modal, Popconfirm, Table } from 'antd';
++import { useEffect, useState } from 'react';
++
++type Props = { onClose: () => void; onRestored: () => void };
++
++export default function DeletedDevices({ onClose, onRestored }: Props) {
++  const { message } = App.useApp();
++  const [rows, setRows] = useState<DeletedDevice[]>([]);
++  const [loading, setLoading] = useState(true);
++  const [error, setError] = useState(false);
++  const [restoring, setRestoring] = useState<string>();
++
++  useEffect(() => {
++    let active = true;
++    void getDeletedDevices()
++      .then(({ data }) => { if (active) setRows(data); })
++      .catch(() => { if (active) setError(true); })
++      .finally(() => { if (active) setLoading(false); });
++    return () => { active = false; };
++  }, []);
++
++  async function restore(uuid: string) {
++    setRestoring(uuid);
++    try {
++      const result = await restoreDeletedDevice(uuid);
++      if (result.protocolEnforcement?.enforced === false) {
++        message.warning('Appareil toujours supprimé. HBBS n’a pas confirmé la levée du ban.');
++        return;
++      }
++      setRows((current) => current.filter((row) => row.uuid !== uuid));
++      message.success('Restauration enregistrée. En attente du prochain heartbeat.');
++      if (result.idRelease?.enforced === false)
++        message.warning('Libération de l’identifiant non confirmée.');
++      onRestored();
++    } catch {
++      message.error('La restauration a échoué.');
++    } finally {
++      setRestoring(undefined);
++    }
++  }
++
++  return (
++    <Modal open title="Appareils supprimés" footer={null} onCancel={onClose} width={800}>
++      {error && <Alert type="error" message="Impossible de charger les appareils supprimés." />}
++      <Table<DeletedDevice>
++        loading={loading}
++        rowKey="uuid"
++        dataSource={rows}
++        pagination={{ pageSize: 10 }}
++        columns={[
++          { title: 'ID RustDesk', dataIndex: 'deviceId' },
++          { title: 'Ban à la suppression', render: (_, row) => row.banned ? 'Confirmé' : 'Non confirmé' },
++          {
++            title: 'Libération de l’ID',
++            render: (_, row) => row.idReleased ? 'Confirmée' : row.releaseRequested ? 'Non confirmée' : 'Sans demande',
++          },
++          { title: 'Supprimé le', render: (_, row) => new Date(row.createdAt).toLocaleString('fr-FR') },
++          {
++            title: 'Action',
++            render: (_, row) => (
++              <Popconfirm title="Restaurer et autoriser le prochain enregistrement ?" onConfirm={() => restore(row.uuid)}>
++                <Button disabled={restoring !== undefined} loading={restoring === row.uuid}>Restaurer</Button>
++              </Popconfirm>
++            ),
++          },
++        ]}
++      />
++    </Modal>
++  );
++}
+diff --git a/src/pages/devices/index.tsx b/src/pages/devices/index.tsx
+index 3e1cecc..3dfd569 100644
+--- a/src/pages/devices/index.tsx
++++ b/src/pages/devices/index.tsx
+@@ -22,6 +22,7 @@ import { getActionColumn } from './columns';
+ import EditDeviceModal from './components/EditDeviceModal';
+ import ImportDevicesModal from './components/ImportDevicesModal';
+ import PresenceAlert from './components/PresenceAlert';
++import DeletedDevices from './components/DeletedDevices';
+ import { buildCsv, downloadCsv } from '@/utils/csv';
+ import { DEFAULT_PAGINATION, toTableResult } from '@/utils/pagination';
+ import { toTableSortParams } from '@/utils/tableSort';
+@@ -48,6 +49,7 @@ const DeviceList: React.FC<DeviceListProps> = ({
+   const [editingRecord, setEditingRecord] = useState<API.DeviceItem | null>(
+     null,
+   );
++  const [deletedDevicesVisible, setDeletedDevicesVisible] = useState(false);
+   const [importModalVisible, setImportModalVisible] = useState(false);
+ 
+   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+@@ -58,6 +60,11 @@ const DeviceList: React.FC<DeviceListProps> = ({
+   const [presenceDiagnostics, setPresenceDiagnostics] =
+     useState<API.DevicePresenceDiagnostics | null>(null);
+ 
++  const reportAdmission = (result: { enforced: boolean } | undefined, applied: string) => {
++    if (result?.enforced) msgApi.info(applied);
++    else msgApi.warning('État enregistré dans la console. Application sur HBBS non confirmée.');
++  };
++
+   const handleEnable = async (guid: string) => {
+     try {
+       const result = await batchUpdateDeviceStatus({
+@@ -79,6 +86,7 @@ const DeviceList: React.FC<DeviceListProps> = ({
+           }),
+         );
+       }
++      if (result.succeededCount > 0) reportAdmission(result.protocolEnforcement, 'Retrait du ban confirmé par HBBS.');
+       actionRef.current?.reload();
+     } catch {
+       msgApi.error(
+@@ -111,6 +119,7 @@ const DeviceList: React.FC<DeviceListProps> = ({
+           }),
+         );
+       }
++      if (result.succeededCount > 0) reportAdmission(result.protocolEnforcement, 'Ban admis par HBBS pour les nouvelles connexions.');
+       actionRef.current?.reload();
+     } catch {
+       msgApi.error(
+@@ -124,13 +133,16 @@ const DeviceList: React.FC<DeviceListProps> = ({
+ 
+   const handleDelete = async (guid: string) => {
+     try {
+-      await deleteDevice(guid);
++      const result = await deleteDevice(guid);
+       msgApi.success(
+         intl.formatMessage({
+           id: 'pages.devices.deleteSuccess',
+           defaultMessage: 'Device deleted',
+         }),
+       );
++      reportAdmission(result.protocolEnforcement, 'Ban admis par HBBS. Il reste actif jusqu’à sa levée.');
++      if (result.idRelease?.enforced) msgApi.info('Identifiant libéré de la liste de pairs HBBS.');
++      if (result.idRelease?.enforced === false) msgApi.warning('Libération de l’identifiant non confirmée.');
+       actionRef.current?.reload();
+     } catch {
+       msgApi.error(
+@@ -196,6 +208,7 @@ const DeviceList: React.FC<DeviceListProps> = ({
+       }
+       setSelectedRowKeys([]);
+       setSelectedRows([]);
++      if (result.succeededCount > 0) reportAdmission(result.protocolEnforcement, 'Retrait du ban confirmé par HBBS.');
+       actionRef.current?.reload();
+     } catch {
+       msgApi.error(
+@@ -242,6 +255,7 @@ const DeviceList: React.FC<DeviceListProps> = ({
+       }
+       setSelectedRowKeys([]);
+       setSelectedRows([]);
++      if (result.succeededCount > 0) reportAdmission(result.protocolEnforcement, 'Ban admis par HBBS pour les nouvelles connexions.');
+       actionRef.current?.reload();
+     } catch {
+       msgApi.error(
+@@ -644,6 +658,13 @@ const DeviceList: React.FC<DeviceListProps> = ({
+               </Button>,
+             );
+           }
++          if (!deviceGroupGuid && access.canManageDeletedDevices) {
++            buttons.push(
++              <Button key="deleted-devices" onClick={() => setDeletedDevicesVisible(true)}>
++                Appareils supprimés
++              </Button>,
++            );
++          }
+           return buttons;
+         }}
+         options={{
+@@ -665,6 +686,12 @@ const DeviceList: React.FC<DeviceListProps> = ({
+         />
+       )}
+ 
++      {deletedDevicesVisible && (
++        <DeletedDevices
++          onClose={() => setDeletedDevicesVisible(false)}
++          onRestored={() => actionRef.current?.reload()}
++        />
++      )}
+       <EditDeviceModal
+         open={editModalVisible}
+         record={editingRecord}
+diff --git a/src/pages/servers/index.tsx b/src/pages/servers/index.tsx
+index 344bc06..a7f9af2 100644
+--- a/src/pages/servers/index.tsx
++++ b/src/pages/servers/index.tsx
+@@ -742,7 +742,7 @@ const Servers: React.FC = () => {
+                               item.uuid,
+                             );
+                             message.success(
+-                              t('关闭请求已提交。', 'Session close requested.'),
++                              t('关闭请求已提交。', 'Relay close requested. Verify that the session ends.'),
+                             );
+                           })
+                         }
+diff --git a/src/pages/user/login/index.tsx b/src/pages/user/login/index.tsx
+index 5ccb14a..0f4d032 100644
+--- a/src/pages/user/login/index.tsx
++++ b/src/pages/user/login/index.tsx
+@@ -481,9 +481,9 @@ const Login: React.FC = () => {
+         <LoginForm
+           form={accountForm}
+           contentStyle={{ minWidth: 280, maxWidth: '75vw' }}
+-          logo={<img alt="logo" src="/logo.svg" />}
+-          title="RustDesk Console"
+-          subTitle="RustDesk Remote Desktop Management Console"
++          logo={false}
++          title={<img alt="Console Sindora" src="/sindora-logo.svg" style={{ width: 200, maxWidth: "100%", height: "auto", display: "inline-block" }} />}
++          subTitle="Administration des accès à distance"
+           initialValues={{ rememberMe }}
+           onValuesChange={(values) => {
+             if (values.rememberMe !== undefined) {
+diff --git a/src/pages/user/login/styles.ts b/src/pages/user/login/styles.ts
+index a8b3d5d..b4597f7 100644
+--- a/src/pages/user/login/styles.ts
++++ b/src/pages/user/login/styles.ts
+@@ -23,7 +23,7 @@ export const useStyles = createStyles(({ token }) => ({
+     height: '100vh',
+     overflow: 'auto',
+     backgroundImage:
+-      "url('https://mdn.alipayobjects.com/yuyan_qk0oxh/afts/img/V-_oS6r-i7wAAAAAAAAAAAAAFl94AQBr')",
++      "linear-gradient(135deg, #ffffff 0%, #edf3e5 55%, #ffffff 100%)",
+     backgroundSize: '100% 100%',
+   },
+   loginFormExtra: {
+diff --git a/src/services/rustdesk-console/device.ts b/src/services/rustdesk-console/device.ts
+index cb5c170..ae493d0 100644
+--- a/src/services/rustdesk-console/device.ts
++++ b/src/services/rustdesk-console/device.ts
+@@ -34,6 +34,7 @@ export async function batchUpdateDeviceStatus(params: {
+       total: number;
+       succeededCount: number;
+       failedCount: number;
++      protocolEnforcement?: ProtocolResult;
+     };
+   }>('/api/devices/status', {
+     method: 'PATCH',
+@@ -57,7 +58,7 @@ export async function batchUpdateDeviceStatus(params: {
+ }
+ 
+ export async function deleteDevice(guid: string) {
+-  return request(`/api/devices/${encodeURIComponent(guid)}`, {
++  return request<DeviceActionResult>(`/api/devices/${encodeURIComponent(guid)}`, {
+     method: 'DELETE',
+   });
+ }
+@@ -73,3 +74,31 @@ export async function updateDevice(
+ }
+ 
+ 
++
++export type ProtocolResult = {
++  enforced: boolean;
++  reason?: 'not_configured' | 'forbidden' | 'upstream_error';
++};
++
++export type DeviceActionResult = {
++  message: string;
++  protocolEnforcement?: ProtocolResult;
++  idRelease?: ProtocolResult;
++};
++
++export type DeletedDevice = {
++  uuid: string;
++  deviceId: string;
++  banned: boolean;
++  idReleased: boolean;
++  releaseRequested: boolean;
++  createdAt: string;
++};
++
++export const getDeletedDevices = () =>
++  request<{ data: DeletedDevice[] }>('/api/devices/tombstones');
++
++export const restoreDeletedDevice = (uuid: string) =>
++  request<DeviceActionResult>(`/api/devices/tombstones/${encodeURIComponent(uuid)}/restore`, {
++    method: 'POST',
++  });
+diff --git a/src/services/rustdesk-console/index.ts b/src/services/rustdesk-console/index.ts
+index b347cd6..ec1c765 100644
+--- a/src/services/rustdesk-console/index.ts
++++ b/src/services/rustdesk-console/index.ts
+@@ -118,19 +118,6 @@ export {
+   getStrategyTargetCandidates,
+ } from './strategy';
+ export { checkUpdate } from './system';
+-export {
+-  getBuildList,
+-  submitBuild,
+-  deleteBuild,
+-  getBuildFiles,
+-  downloadBuildFile,
+-  getBuildProgress,
+-  getCustomClientSettings,
+-  updateCustomClientSettings,
+-  getLogoList,
+-  uploadLogo,
+-  deleteLogo,
+-} from './custom-client';
+ export {
+   passkeyRegisterBegin,
+   passkeyRegisterVerify,
+diff --git a/src/services/rustdesk-console/server.ts b/src/services/rustdesk-console/server.ts
+index 448aa80..0dfee81 100644
+--- a/src/services/rustdesk-console/server.ts
++++ b/src/services/rustdesk-console/server.ts
+@@ -77,7 +77,7 @@ export const disconnectRelaySession = (node: string, uuid: string) =>
+ export const controlServer = (
+   node: string,
+   service: ServerService,
+-  action: "start" | "stop" | "restart" | "apply",
++  action: "restart" | "apply",
+ ) =>
+   request<{ state: string }>(`${base(node)}/services/${service}/${action}`, {
+     method: "POST",
