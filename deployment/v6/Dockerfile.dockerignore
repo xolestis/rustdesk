@@ -1,0 +1,12 @@
+**
+!branding/
+!branding/*.svg
+!deployment/
+!deployment/v6/
+!deployment/v6/package.json
+!deployment/v6/package-lock.json
+!deployment/v6/build.mjs
+!deployment/v6/src/
+!deployment/v6/src/*.mjs
+!deployment/v6/web/
+!deployment/v6/web/*

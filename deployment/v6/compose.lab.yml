@@ -1,0 +1,102 @@
+name: sindora-v6-oss-lab
+
+x-unprivileged: &unprivileged
+  user: "1000:1000"
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  init: true
+  tmpfs: [/tmp]
+  restart: unless-stopped
+
+services:
+  console:
+    <<: *unprivileged
+    image: sindora-v6-web:${V6_TAG:?Use lab.sh}
+    pull_policy: never
+    environment:
+      V6_ORIGIN: "${V6_ORIGIN:-http://127.0.0.1:21226}"
+      V6_INSECURE_LAB: "1"
+    secrets: [admin_password]
+    volumes:
+      - console_data:/data
+      - collected:/state:ro
+    ports:
+      - "127.0.0.1:21226:8080/tcp"
+    networks: [browser]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health',{headers:{host:new URL(process.env.V6_ORIGIN).host}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  collector:
+    <<: *unprivileged
+    image: sindora-v6-collector:${V6_TAG:?Use lab.sh}
+    pull_policy: never
+    environment:
+      V6_LOG_DIR: /logs
+      V6_INTERVAL_MS: "5000"
+    volumes:
+      - projected:/input:ro
+      - ./.lab/logs:/logs:ro
+      - collected:/state
+    networks: [native]
+
+  exporter:
+    <<: *unprivileged
+    image: sindora-v6-collector:${V6_TAG:?Use lab.sh}
+    pull_policy: never
+    network_mode: none
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 027
+        while :; do
+          node /app/export-registry.mjs /registry/db_v2.sqlite3 /input/registry.json || true
+          sleep 5
+        done
+    volumes:
+      - oss_registry:/registry:ro
+      - projected:/input
+
+  hbbs-oss:
+    image: "${OSS_IMAGE:?Use sources.lock}"
+    entrypoint: ["/usr/bin/hbbs"]
+    command: ["-r", "127.0.0.1:22217"]
+    environment:
+      DB_URL: /registry/db_v2.sqlite3
+    working_dir: /root
+    volumes:
+      - oss_identity:/root
+      - oss_registry:/registry
+    ports:
+      - "127.0.0.1:22215:21115/tcp"
+      - "127.0.0.1:22216:21116/tcp"
+      - "127.0.0.1:22216:21116/udp"
+    networks: [native]
+
+  hbbr-oss:
+    image: "${OSS_IMAGE:?Use sources.lock}"
+    entrypoint: ["/usr/bin/hbbr"]
+    working_dir: /root
+    volumes:
+      - oss_identity:/root
+    ports:
+      - "127.0.0.1:22217:21117/tcp"
+    networks: [native]
+
+secrets:
+  admin_password:
+    environment: V6_ADMIN_PASSWORD
+
+volumes:
+  console_data:
+  collected:
+  projected:
+  oss_identity:
+  oss_registry:
+
+networks:
+  browser:
+  native:

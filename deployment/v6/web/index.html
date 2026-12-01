@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#52723b">
+  <title>Sindora · Console RustDesk</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <img src="/logo.svg" alt="Sindora" width="118" height="35">
+    <span class="product">Console RustDesk</span>
+    <div id="account" class="account"></div>
+  </header>
+  <main>
+    <section id="login" hidden>
+      <h1>Connexion</h1>
+      <form id="login-form" class="stack">
+        <label>Identifiant <input name="login" autocomplete="username" required maxlength="48"></label>
+        <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <button type="submit">Se connecter</button>
+      </form>
+    </section>
+    <nav id="navigation" aria-label="Console" hidden></nav>
+    <p id="notification" role="status" hidden></p>
+    <section id="content" aria-live="polite"></section>
+  </main>
+</body>
+</html>
