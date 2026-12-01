@@ -40,6 +40,7 @@ export function ingest(db,path,data,snapshot,check) {
     }
     if (path === '/api/heartbeat') {
       db.prepare('UPDATE client_state SET heartbeat=? WHERE device=?').run(time,device);
+      append(db,{ key:'heartbeat:'+device+':'+Math.floor(time/900000),category:'client',kind:'heartbeat',source:'rustdesk-client',device });
       return {};
     }
     const route = path.split('/').at(-1);

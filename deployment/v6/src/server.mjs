@@ -394,6 +394,8 @@ if (apiPort) {
       const item = limits.get(ip) ?? { until:time+60000,count:0 };
       limits.set(ip,item);
       if (++item.count>240) check.limited();
+      if (req.url==='/api/sysinfo_ver' && ((Number(req.headers['content-length'] ?? 0)>0) || req.headers['transfer-encoding']))
+        bad('Corps vide requis');
       const data = req.url==='/api/sysinfo_ver' ? null : await body(req,32768,true);
       const result = ingest(db,req.url,data,dataSnapshot(),check);
       if (result===null) throw new HttpError(409,'Déclaration incohérente');

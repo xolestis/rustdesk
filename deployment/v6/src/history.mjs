@@ -1,4 +1,4 @@
-import { companyOf } from './organization.mjs';
+import { companyAccess, companyOf } from './organization.mjs';
 import { validId } from './native.mjs';
 
 export const settings = db => db.prepare('SELECT retention,require_mfa FROM settings WHERE singleton=1').get();
@@ -60,7 +60,8 @@ export function query(db,user,params,check,{ id = null, limit = 50, cutoff = fal
   }
   if (search) {
     const value = check.cleanText(search,100);
-    add("instr(lower(coalesce(e.device,'')||' '||coalesce(c.name,'')||' '||e.kind||' '||e.source||' '||coalesce(e.actor,'')||' '||e.payload),lower(?))>0",value);
+    const payloadSearch = user.role==='admin' ? "||' '||e.payload" : '';
+    add("instr(lower(coalesce(e.device,'')||' '||coalesce(c.name,'')||' '||e.kind||' '||e.source||' '||coalesce(e.actor,'')"+payloadSearch+"),lower(?))>0",value);
   }
   if (cutoff) add('e.at >= ?',Date.now()-settings(db).retention*86400000);
   const offset = Number(params.get('offset') ?? 0);
@@ -73,6 +74,12 @@ export function query(db,user,params,check,{ id = null, limit = 50, cutoff = fal
     AND at BETWEEN ? AND ? AND kind IN ('conn_authorized','conn_closed') ORDER BY at,id LIMIT 80`);
   const items = rows.slice(0,limit).map(({ event_key, related, ...row })=>{
     const out = { ...row, label:labels[row.kind] ?? row.kind, payload:JSON.parse(row.payload) };
+    if (user.role!=='admin') {
+      for (const field of ['destination','sourcePeer']) {
+        const peer = out.payload[field];
+        if (peer && peer!==row.device && !companyAccess(db,user,companyOf(db,peer))) out.payload[field]=null;
+      }
+    }
     if (row.source === 'rustdesk-client') out.reliability = 'Déclaré · émetteur non authentifié';
     else if (row.source !== 'console') out.reliability = 'Observé · source OSS';
     else out.reliability = 'Action console enregistrée';

@@ -142,7 +142,7 @@ def compose(*args, **kwargs):
     return docker('compose','--env-file','.lab/network.env','--file','compose.lab.yml',*args, **kwargs)
 
 
-def run(browser_password, capture, native_logs, export, backup_verify):
+def run(browser_password, capture, native_logs, export, backup_verify, official_client=None):
     eventually(lambda: request('/api/health')[0] == 200)
     assert request('/')[0] == 200 and b'Sindora' in request('/')[1]
     assert request('/api/snapshot')[0] == 401
@@ -230,6 +230,9 @@ def run(browser_password, capture, native_logs, export, backup_verify):
     assert 'omitted-name' not in json.dumps(declared) and 'private-marker' not in json.dumps(table)
     status, csv, headers = request('/api/journal.csv?category=transfer',cookie=technician)
     assert status==200 and b'test.txt' in csv and headers['Content-Type'].startswith('text/csv')
+    assert OFF.encode() not in csv
+    assert not operation('/api/history?category=transfer&q='+OFF,'GET',None,technician)['items']
+    assert request('/api/sysinfo_ver','POST',{},base=API)[0]==400
     step('HTTP client simulé conforme au code 1.5.3, séparation, taille, dédoublonnage, conflit UUID et CSV')
     step('historique persistant de lancement, autorisation et fin déclarées, note et métadonnées de transfert sans résultat')
     for kind in ['book','group']:
@@ -271,6 +274,8 @@ def run(browser_password, capture, native_logs, export, backup_verify):
     if os.environ.get('V6_BROWSER_PATH'):
         subprocess.run(['node','test/browser.mjs'],cwd=ROOT,
                        env=dict(os.environ,V6_BROWSER_PASSWORD=browser_password),check=True)
+    if official_client:
+        official_client(op)
     enrollment = op('/api/mfa/enroll','POST')
     assert enrollment['image'].startswith('data:image/png;base64,')
     import base64, hmac
@@ -338,7 +343,38 @@ def container():
         assert not any('V6_ADMIN_PASSWORD=' in e for e in cfg['Config']['Env'])
     assert compose('exec','-T','collector','node','-e',"const f=require('fs');for(const p of ['/run/secrets/admin_password','/root/id_ed25519','/var/run/docker.sock'])if(f.existsSync(p))process.exit(1)").strip()==''
     step('droits des trois conteneurs, absence de docker.sock et ACL du secret console')
-    run(password,capture,logs,export,backup_verify)
+    def official_client(operation_admin):
+        run_dir = Path(os.environ['V61_OFFICIAL_CLIENT_DIR'])
+        native_id = compose('ps','-q','hbbs-oss').strip()
+        docker('cp',native_id+':/root/id_ed25519.pub',str(run_dir/'lab.pub'))
+        env = dict(os.environ,V61_CLIENT_CONF=str(run_dir/'config'),V61_CLIENT_PUB=str(run_dir/'lab.pub'))
+        with (run_dir/'process.log').open('wb') as stdout:
+            process = subprocess.Popen(['bash','test/official-client.sh',str(run_dir)], cwd=ROOT,env=env,
+                                       stdout=stdout,stderr=stdout,start_new_session=True)
+            try:
+                def telemetry():
+                    if process.poll() is not None:
+                        raise AssertionError('Arrêt prématuré du service client officiel')
+                    return next((p for p in operation_admin('/api/devices') if p['id'] not in [LIVE,OFF] and
+                        p.get('system') and p['system']['version']=='1.5.3' and p['system']['heartbeat'] and
+                        p['system']['sys_at'] and p['online'] is True),None)
+                observation = eventually(telemetry,100)
+                assert observation['system']['hostname'] and observation['system']['os']
+                step('client Linux officiel précompilé RustDesk 1.5.3 : ID OSS, présence, sysinfo et heartbeat réels')
+            except Exception:
+                for line in (run_dir/'process.log').read_text(errors='replace').splitlines()[-12:]:
+                    print(line)
+                log_dir = run_dir/'data/logs/RustDesk/server'
+                for log_file in log_dir.glob('*.log'):
+                    for line in log_file.read_text(errors='replace').splitlines()[-15:]:
+                        print(line)
+                raise
+            finally:
+                import signal
+                try: os.killpg(process.pid,signal.SIGTERM)
+                except ProcessLookupError: pass
+                process.wait(timeout=10)
+    run(password,capture,logs,export,backup_verify,official_client if os.environ.get('V61_OFFICIAL_CLIENT_DIR') else None)
 
 
 def local():

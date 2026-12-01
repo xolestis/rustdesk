@@ -13,3 +13,7 @@ Revalidation de la cohérence du journal et des affectations, de la séparation 
 ## Recette humaine
 
 Deux clients standards Windows dans un réseau isolé, parcours graphique direct et relayé, transfert réel, comportement de Windows pour rustdesk:// et scan de QR dans Microsoft Authenticator. Exécuter RECETTE-WINDOWS.md et consigner les observations du client. Les fonctions de serveur fork, l’enforcement de droits natifs et les transferts prouvés par le seul serveur OSS ne font pas partie des capacités V6.1.
+
+La deuxième revue a détecté un risque de divulgation indirecte de l’ID d’un pair d’une autre entreprise dans l’export et dans la recherche. Les valeurs sont masquées pour les techniciens sans droit sur ce pair. La recherche technicien limite les champs indexés et le test vérifie l’export et la recherche.
+
+Le scénario Linux optionnel de CI télécharge et vérifie le paquet officiel 1.5.3 avant d’exécuter son service dans un environnement Xvfb jetable. Il vise l’inscription native, la présence et les véritables trames sysinfo et heartbeat. Le scénario de connexion P2P, relais et transfert graphique complet demeure la recette des deux postes Windows. Le runner local refuse les sockets Unix utilisées par l’IPC du client standard.

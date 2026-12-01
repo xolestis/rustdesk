@@ -45,6 +45,11 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/sindora-v61-browser" --no-save --no-audit --no-fund playwright@1.62.1
           V6_BROWSER_PATH=$(command -v google-chrome)
           export V6_BROWSER_PATH
+          export V61_OFFICIAL_CLIENT_DIR="$RUNNER_TEMP/rustdesk-client-1.5.3"
+          mkdir -p "$V61_OFFICIAL_CLIENT_DIR"
+          curl -fsSL --retry 2 --max-time 90 https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.deb -o "$V61_OFFICIAL_CLIENT_DIR/client.deb"
+          printf '%s  %s\n' 81096d2f65fd43352540c351bca15bb0712a2a6f9efa4c95e9fff25cb97b3b81 "$V61_OFFICIAL_CLIENT_DIR/client.deb" | sha256sum --check
+          dpkg-deb -x "$V61_OFFICIAL_CLIENT_DIR/client.deb" "$V61_OFFICIAL_CLIENT_DIR/release"
           trap 'bash lab.sh down' EXIT
           bash lab.sh up
           bash lab.sh ps
