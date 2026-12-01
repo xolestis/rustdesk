@@ -43,7 +43,7 @@ jobs:
           ) 2>&1 | tee artifacts/backend-checks.txt
           (
             cd "$RUNNER_TEMP/checks/frontend"
-            HUSKY=0 npm ci --no-fund --no-audit
+            HUSKY=0 npm ci --registry=https://registry.npmjs.org --no-fund --no-audit
             npm run tsc
             npx biome lint src/access.ts src/pages/devices/index.tsx src/pages/devices/components/DeletedDevices.tsx src/pages/audits/conn/index.tsx
             npm test -- --runInBand --testPathPatterns='(devices|server|pwa-update)'
