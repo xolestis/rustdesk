@@ -6,11 +6,13 @@ Le scénario Linux en espace de noms à boucle locale tournait sur les binaires 
 
 La première restauration a échoué. Le fichier créé par la sauvegarde héritait du mode WAL. La correction convertit la copie en base autonome avec journal DELETE, vérifie l’intégrité avant publication et effectue la vérification des fichiers annexes avant l’ouverture en restauration.
 
+Le contrôle Chromium a détecté que le DOM recevait des tableaux au lieu des éléments des groupes, des carnets et des comptes. Le rendu déplie désormais les éléments et le contrôle couvre les trois vues. Le premier workflow a également repéré un chemin d’archivage Git résolu depuis le mauvais dossier. La commande d’archivage part maintenant de la racine du dépôt.
+
 ## Audit 2 · Sécurité et non-régression
 
 La lecture du registre a été éprouvée avec un writer SQLite et une transaction non validée. La projection a exclu la colonne de clés et la transaction non validée. Les accès par symlink et les fichiers trop grands ont été refusés. Les tests de journalisation vérifient que l’export ne reprend pas les champs sensibles ni les lignes opaques. Le backend revérifie le statut administrateur après un traitement asynchrone et révoque les sessions lors d’un changement de mot de passe, de rôle ou d’état.
 
-La restauration sur une destination neuve vérifie la présence des données de groupe et l’absence de sessions restaurées. Le workflow publie les résultats du build, les inspections runtime, l’intégration réelle et les rapports Trivy. Utiliser les rapports de la révision de l’image qualifiée. Une alerte élevée ou critique sur les composants V6 bloque le contrôle de sécurité. L’image OSS officielle épinglée est un élément distinct, reproduit sans modification en LAB. Les alertes propres à Eridan restent à traiter dans son propre périmètre.
+La sauvegarde et la restauration publient par lien atomique depuis un dossier privé. La restauration sur une destination neuve vérifie la présence des données de groupe et l’absence de sessions restaurées. Le workflow publie les résultats du build, les inspections runtime, l’intégration réelle et les rapports Trivy. Utiliser les rapports de la révision de l’image qualifiée. Une alerte élevée ou critique sur les composants V6 bloque le contrôle de sécurité. L’image OSS officielle épinglée est un élément distinct, reproduit sans modification en LAB. Les alertes propres à Eridan restent à traiter dans son propre périmètre.
 
 La recette automatisée vérifie des trames et du trafic de relais réels avec des pairs synthétiques. Le lien de prise en main est vérifiable dans Chromium. Le comportement du gestionnaire associé à l’EXE Sindora, la session graphique Windows et les chemins LAN/WAN sont à mesurer sur des postes de test. L’étude API client ne valide pas les EXE propriétaires du parc.
 

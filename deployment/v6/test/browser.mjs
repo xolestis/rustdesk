@@ -16,9 +16,14 @@ try {
   const row = page.getByRole('row').filter({ hasText: '701116010' });
   assert.equal(await row.getByRole('link',{name:'Ouvrir RustDesk'}).getAttribute('href'), 'rustdesk://connect/701116010');
   await page.getByRole('button',{name:'Groupes',exact:true}).click();
-  await page.getByText('Groupe LAB · 1',{exact:true}).waitFor();
+  await page.locator('summary').filter({ hasText: /^Groupe LAB · 1$/ }).waitFor();
+  await page.getByText('Poste LAB',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Carnets',exact:true}).click();
+  await page.locator('summary').filter({ hasText: /^LAB book · 0$/ }).waitFor();
+  await page.getByRole('button',{name:'Comptes',exact:true}).click();
+  await page.locator('summary').filter({ hasText: /^tech-lab · Technicien · désactivé$/ }).waitFor();
   await page.getByRole('button',{name:'Journaux',exact:true}).click();
   await page.getByRole('heading',{name:'Journaux et historique'}).waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS | Chromium réel, accès supervision et journaux, groupes, URI de prise en main attendue');
+  console.log('PASS | Chromium réel, supervision, groupes, carnets et comptes, journaux et URI de prise en main');
 } finally { await browser.close(); }

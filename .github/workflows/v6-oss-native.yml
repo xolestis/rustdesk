@@ -33,7 +33,7 @@ jobs:
           tag=$(git rev-parse --short=12 HEAD)
           docker image inspect "sindora-v6-web:$tag" "sindora-v6-collector:$tag" --format '{{.Id}} {{json .RepoTags}} {{index .Config.Labels "org.opencontainers.image.revision"}}' > artifacts/images.txt
           docker save "sindora-v6-web:$tag" "sindora-v6-collector:$tag" | gzip > artifacts/sindora-v6-images.tar.gz
-          git archive HEAD deployment/v6 branding .github/workflows/v6-oss-native.yml | gzip > artifacts/sindora-v6-sources.tar.gz
+          git -C ../.. archive HEAD deployment/v6 branding .github/workflows/v6-oss-native.yml | gzip > artifacts/sindora-v6-sources.tar.gz
           cd artifacts
           sha256sum sindora-v6-images.tar.gz sindora-v6-sources.tar.gz > SHA256SUMS
       - name: Intégration Docker sur OSS officiel
@@ -41,6 +41,10 @@ jobs:
           set -Eeuo pipefail
           source sources.lock
           export OSS_IMAGE V6_TAG=$(git rev-parse --short=12 HEAD)
+          export NODE_PATH="$RUNNER_TEMP/sindora-v6-browser/node_modules"
+          npm install --prefix "$RUNNER_TEMP/sindora-v6-browser" --no-save --no-audit --no-fund playwright@1.62.1
+          V6_BROWSER_PATH=$(command -v google-chrome)
+          export V6_BROWSER_PATH
           trap 'bash lab.sh down' EXIT
           bash lab.sh up
           docker compose --env-file .lab/settings.env -f compose.lab.yml ps

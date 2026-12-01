@@ -214,7 +214,7 @@ async function render() {
   else if (selected === 'users') view = accounts(await api('/users'));
   else if (selected === 'events') view = logs(...await Promise.all([api('/snapshot'), api('/events')]));
   else view = (selected === 'devices' ? devices : dashboard)(await api('/snapshot'));
-  if (current === revision && user) content.replaceChildren(...view.filter(Boolean));
+  if (current === revision && user) content.replaceChildren(...view.flat(Infinity).filter(Boolean));
 }
 
 $('#login-form').addEventListener('submit', async event => {
