@@ -19,3 +19,5 @@ La deuxième revue a détecté un risque de divulgation indirecte de l’ID d’
 Le scénario Linux optionnel de CI télécharge et vérifie le paquet officiel 1.5.3 avant d’exécuter son service dans un environnement Xvfb jetable. Il vise l’inscription native, la présence et les véritables trames sysinfo et heartbeat. Le scénario de connexion P2P, relais et transfert graphique complet demeure la recette des deux postes Windows. Le runner local refuse les sockets Unix utilisées par l’IPC du client standard.
 
 Une seconde lecture du script PowerShell a trouvé une vérification universelle de LASTEXITCODE, qui pouvait faire échouer Configure ou Password quand aucune commande native n’était exécutée. Le contrôle est désormais limité aux appels natifs. Le test TLS exécute les deux écouteurs et vérifie le cookie Secure, la confiance dans le certificat du LAB et le cloisonnement des routes.
+
+La relecture HTTP a ajouté un refus des requêtes typiques de navigateur à l’écouteur client. Le test vérifie ce refus sans toucher aux requêtes natives. Le certificat public de LAB est aussi exporté en DER pour l’import Windows.

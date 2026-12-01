@@ -1,5 +1,9 @@
 # Console Sindora
 
+La branche V6.1 documente la [console OSS Native](deployment/v6/README.md) et la [recette Windows](deployment/v6/docs/RECETTE-WINDOWS.md).
+
+## Kit de personnalisation historique
+
 Kit de personnalisation du frontend databk (AGPL-3.0). Base épinglée : [9bca1f3](https://github.com/databk/rustdesk-console-web/tree/9bca1f31f6430d78def615536eae58fa6ecb7e36).
 
 ## Construction

@@ -44,7 +44,7 @@ Le mode HTTP LAN est explicite et exige une IPv4 privée et une origine exacte. 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action Stop
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action Tls -LabIp 192.168.10.161
-Import-Certificate -FilePath '.\deployment\v6\.lab\cert.pem' -CertStoreLocation 'Cert:\CurrentUser\Root'
+Import-Certificate -FilePath '.\deployment\v6\.lab\cert.cer' -CertStoreLocation 'Cert:\CurrentUser\Root'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action Up
 ```
 

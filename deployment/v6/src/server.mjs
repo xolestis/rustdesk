@@ -392,7 +392,7 @@ if (apiPort) {
     res.setHeader('Cache-Control','no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
     try {
-      if (req.headers.host!==apiOrigin.host) forbidden();
+      if (req.headers.host!==apiOrigin.host || req.headers.origin || req.headers['sec-fetch-site']) forbidden();
       if (req.method!=='POST' || !clientPaths.has(req.url)) missing();
       const ip = req.socket.remoteAddress?.replace(/^::ffff:/,'');
       if (allow.length && !allow.includes(ip)) forbidden();

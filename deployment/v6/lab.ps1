@@ -31,7 +31,7 @@ try {
         if ($Action -eq 'Tls') {
             New-Item -ItemType Directory -Force .lab | Out-Null
             if ((Test-Path .lab/cert.pem) -or (Test-Path .lab/tls-key.pem)) { throw 'Le LAB possède déjà des fichiers TLS. Préserve-les avant de changer de certificat.' }
-            & $gitBash -c "umask 077; MSYS2_ARG_CONV_EXCL='*' openssl req -x509 -newkey rsa:3072 -nodes -days 30 -sha256 -subj '/CN=Sindora V6.1 LAB' -addext 'subjectAltName=IP:$LabIp' -addext 'extendedKeyUsage=serverAuth' -keyout .lab/tls-key.pem -out .lab/cert.pem"
+            & $gitBash -c "umask 077; MSYS2_ARG_CONV_EXCL='*' openssl req -x509 -newkey rsa:3072 -nodes -days 30 -sha256 -subj '/CN=Sindora V6.1 LAB' -addext 'subjectAltName=IP:$LabIp' -addext 'extendedKeyUsage=serverAuth' -keyout .lab/tls-key.pem -out .lab/cert.pem && openssl x509 -in .lab/cert.pem -outform DER -out .lab/cert.cer"
             if ($LASTEXITCODE -ne 0) { throw 'La génération du certificat LAB a échoué.' }
             $Https = $true
         }

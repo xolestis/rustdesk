@@ -104,7 +104,9 @@ def traffic(a,b, text):
 
 
 def request(path, method='GET', obj=None, cookie=None, origin=WEB, extra=None, base=WEB):
-    headers = {'Origin':origin, 'Content-Type':'application/json'}
+    headers = {'Content-Type':'application/json'}
+    if base==WEB or origin!=WEB:
+        headers['Origin']=origin
     if cookie:
         headers['Cookie'] = cookie
     headers.update(extra or {})
@@ -196,6 +198,7 @@ def run(browser_password, capture, native_logs, export, backup_verify, official_
         return body
     reporter = {'id':LIVE,'uuid':'YWJjLTEyMzQ='}
     assert request('/api/me',base=API)[0]==404
+    assert request('/api/heartbeat','POST',reporter,base=API,origin='http://foreign.local')[0]==403
     assert send_api('sysinfo',dict(reporter,id=ORPHAN))==b'ID_NOT_FOUND'
     assert send_api('sysinfo',dict(reporter,hostname='Lab fixture',os='Windows fixture',version='1.5.3',password='DO-NOT-STORE'))==b'SYSINFO_UPDATED'
     assert send_api('heartbeat',dict(reporter,ver=1005003,conns=[25],modified_at=0))=={}
@@ -279,8 +282,8 @@ def run(browser_password, capture, native_logs, export, backup_verify, official_
     enrollment = op('/api/mfa/enroll','POST')
     assert enrollment['image'].startswith('data:image/png;base64,')
     import base64, hmac
-    key = base64.b32decode(enrollment['secret']+'='*((-len(enrollment['secret']))%8))
-    def code(slot):
+    def code(slot, secret=enrollment['secret']):
+        key = base64.b32decode(secret+'='*((-len(secret))%8))
         digest=hmac.new(key,struct.pack('>Q',slot),'sha1').digest()
         start=digest[-1]&15
         return str((struct.unpack('>I',digest[start:start+4])[0]&0x7fffffff)%1000000).zfill(6)
@@ -303,7 +306,20 @@ def run(browser_password, capture, native_logs, export, backup_verify, official_
     operation('/api/snapshot','GET',None,next_cookie,401)
     final_cookie=authenticate(dict(identity,code=codes[1]),200)
     operation('/api/settings','GET',None,final_cookie)
-    step('MFA QR, confirmation, anti-rejeu, récupération à usage unique et révocation après activation de la politique')
+    second_pass = uuid.uuid4().hex + 'fixture'
+    operation('/api/users','POST',{'login':'tech-mfa','password':second_pass,'role':'technician'},final_cookie)
+    restricted = login('tech-mfa',second_pass)
+    operation('/api/snapshot','GET',None,restricted,428)
+    second_enrollment=operation('/api/mfa/enroll','POST',None,restricted)
+    second_codes=operation('/api/mfa/confirm','POST',{'code':code(int(time.time())//30,second_enrollment['secret'])},restricted)['codes']
+    operation('/api/snapshot','GET',None,restricted)
+    second_id = next(item['id'] for item in operation('/api/users','GET',None,final_cookie) if item['login']=='tech-mfa')
+    operation(f'/api/mfa/reset/{second_id}','POST',{'code':'invalid'},final_cookie,403)
+    operation(f'/api/mfa/reset/{second_id}','POST',{'code':codes[2]},final_cookie)
+    operation('/api/snapshot','GET',None,restricted,401)
+    restricted = authenticate({'login':'tech-mfa','password':second_pass,'code':second_codes[0]},200)
+    operation('/api/snapshot','GET',None,restricted,428)
+    step('MFA QR, anti-rejeu, secours à usage unique, enrôlement obligatoire et réinitialisation avec révocation')
 
 
 
@@ -364,7 +380,7 @@ def container():
             except Exception:
                 for line in (run_dir/'process.log').read_text(errors='replace').splitlines()[-12:]:
                     print(line)
-                log_dir = run_dir/'data/logs/RustDesk/server'
+                log_dir = Path.home()/'.local/share/logs/RustDesk/server'
                 for log_file in log_dir.glob('*.log'):
                     for line in log_file.read_text(errors='replace').splitlines()[-15:]:
                         print(line)

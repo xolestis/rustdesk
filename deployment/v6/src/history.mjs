@@ -98,7 +98,7 @@ export function query(db,user,params,check,{ id = null, limit = 50, cutoff = fal
 
 export function note(db,user,id,body,check) {
   check.fields(body,'note');
-  const event = query(db,user,new URLSearchParams(),check,{ id,limit:1 }).items[0];
+  const event = query(db,user,new URLSearchParams(),check,{ id,limit:1,cutoff:true }).items[0];
   if (!event || event.category !== 'session') check.missing();
   const comment = check.cleanText(body.note,1000,true,true);
   db.prepare('INSERT INTO intervention_notes(event_id,at,actor,note) VALUES (?,?,?,?)')
@@ -118,9 +118,10 @@ export function csv(rows) {
 }
 
 export function absorbNative(db,snapshot) {
+  const cutoff = Date.now()-settings(db).retention*86400000;
   for (const event of snapshot.events ?? []) {
     const at = Date.parse(event.at);
-    if (!Number.isFinite(at) || !event.id || at < Date.now()-settings(db).retention*86400000) continue;
+    if (!Number.isFinite(at) || !event.id || at < cutoff) continue;
     append(db,{ at,key:'oss:'+event.id,category:['relay_paired','relay_requested','relay_closed'].includes(event.kind) ? 'session' : 'native',
       kind:event.kind,source:event.source,device:event.device ?? null,payload:{ target:event.label, transport:event.source==='hbbr'?'relay':null } });
   }

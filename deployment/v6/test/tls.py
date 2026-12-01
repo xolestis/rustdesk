@@ -1,5 +1,4 @@
 """Check TLS, hostname validation and Secure cookies on both compiled listeners."""
-import contextlib
 import json
 import os
 from pathlib import Path
@@ -49,9 +48,11 @@ with tempfile.TemporaryDirectory(prefix='v61-tls-') as name:
         with opener.open(request,timeout=2) as res:
             assert res.read()==b'1'
         request = urllib.request.Request(env['V61_API_ORIGIN']+'/api/me',headers={'Cookie':cookie})
-        with contextlib.suppress(urllib.error.HTTPError):
+        try:
             with opener.open(request,timeout=2):
                 raise AssertionError('Route administrative ouverte sur le port client')
+        except urllib.error.HTTPError as error:
+            assert error.code==404
         print('PASS | HTTPS avec CA de LAB, cookie Secure et séparation du port client')
     finally:
         process.terminate()
