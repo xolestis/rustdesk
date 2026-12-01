@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run only on a disposable Linux qualification runner with the Compose LAB started.
 set -Eeuo pipefail
-base=${1:?Directory containing the verified official Debian release}
+base=${1:?Directory containing the verified official AppImage extraction}
 [[ "${CI:-}" == true && "${GITHUB_ACTIONS:-}" == true ]]
 umask 077
 mkdir -p "$V61_CLIENT_CONF/rustdesk" "$base/data"
@@ -18,4 +18,4 @@ key = "$pub"
 CONFIG
 unset pub
 export RUST_LOG=info
-exec xvfb-run -a "$base/release/usr/share/rustdesk/rustdesk" --server
+exec xvfb-run -a "$base/squashfs-root/AppRun" --server

@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: v61-oss-native-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   qualification:
     runs-on: ubuntu-24.04
@@ -48,13 +52,12 @@ jobs:
           export V6_BROWSER_PATH
           export V61_OFFICIAL_CLIENT_DIR="$RUNNER_TEMP/rustdesk-client-1.5.3"
           mkdir -p "$V61_OFFICIAL_CLIENT_DIR"
-          curl -fsSL --retry 2 --max-time 90 https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.deb -o "$V61_OFFICIAL_CLIENT_DIR/client.deb"
-          printf '%s  %s\n' 81096d2f65fd43352540c351bca15bb0712a2a6f9efa4c95e9fff25cb97b3b81 "$V61_OFFICIAL_CLIENT_DIR/client.deb" | sha256sum --check
-          dpkg-deb -x "$V61_OFFICIAL_CLIENT_DIR/client.deb" "$V61_OFFICIAL_CLIENT_DIR/release"
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libpulse0 libxtst6 libxcb-randr0 libxcb-shape0 libxcb-xfixes0 libxdo3 libasound2t64 libva2 libva-drm2 libva-x11-2 libgstreamer-plugins-base1.0-0 gstreamer1.0-pipewire xvfb
-          ldd "$V61_OFFICIAL_CLIENT_DIR/release/usr/share/rustdesk/lib/librustdesk.so" > artifacts/official-client-libs.txt
-          if grep 'not found' artifacts/official-client-libs.txt; then exit 1; fi
+          curl -fsSL --retry 2 --max-time 90 https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.AppImage -o "$V61_OFFICIAL_CLIENT_DIR/client.AppImage"
+          printf '%s  %s\n' ff7fff208fed218fc9f895457a36cc2dd31fefbfae0461a27b54f3d391204506 "$V61_OFFICIAL_CLIENT_DIR/client.AppImage" | sha256sum --check
+          chmod +x "$V61_OFFICIAL_CLIENT_DIR/client.AppImage"
+          (cd "$V61_OFFICIAL_CLIENT_DIR" && ./client.AppImage --appimage-extract >/dev/null)
+          "$V61_OFFICIAL_CLIENT_DIR/squashfs-root/AppRun" --version | tee artifacts/official-client-version.txt
+          grep -Fx '1.5.3' artifacts/official-client-version.txt
           trap 'bash lab.sh down' EXIT
           bash lab.sh up
           bash lab.sh ps
