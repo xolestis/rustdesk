@@ -25,7 +25,15 @@ services:
       - "127.0.0.1:21226:8080/tcp"
     networks: [browser]
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health',{headers:{host:new URL(process.env.V6_ORIGIN).host}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          require('node:http').get('http://127.0.0.1:8080/api/health',
+          {headers:{Host:new URL(process.env.V6_ORIGIN).host}},
+          response=>{response.resume();process.exitCode=response.statusCode===200?0:1;})
+          .on('error',()=>{process.exitCode=1;});
       interval: 3s
       timeout: 2s
       retries: 20
