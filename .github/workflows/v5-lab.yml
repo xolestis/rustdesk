@@ -43,7 +43,7 @@ jobs:
           ) 2>&1 | tee artifacts/backend-checks.txt
           (
             cd "$RUNNER_TEMP/checks/frontend"
-            HUSKY=0 npm ci --registry=https://registry.npmjs.org --no-fund --no-audit
+            HUSKY=0 npm ci --registry=https://registry.npmjs.org --replace-registry-host=registry.npmmirror.com --no-fund --no-audit
             npm run tsc
             npx biome lint src/access.ts src/pages/devices/index.tsx src/pages/devices/components/DeletedDevices.tsx src/pages/audits/conn/index.tsx
             npm test -- --runInBand --testPathPatterns='(devices|server|pwa-update)'
@@ -77,6 +77,7 @@ jobs:
           done | tee artifacts/runtime.txt
           LAB_WEB_URL=http://127.0.0.1:21225 node --env-file=.lab-private/lab.env test/integration.mjs | tee artifacts/integration.txt
           "${compose[@]}" restart
+          "${compose[@]}" up -d --wait --wait-timeout 110
           "${compose[@]}" exec -T backend node /app/sindora-verify.mjs
       - name: Fetch Trivy
         if: always()

@@ -4,7 +4,7 @@ FROM ${NODE_IMAGE} AS build
 WORKDIR /app
 ENV CI=1 HUSKY=0
 COPY package.json package-lock.json .npmrc ./
-RUN npm ci --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund
+RUN npm ci --registry=https://registry.npmjs.org --replace-registry-host=registry.npmmirror.com --ignore-scripts --no-audit --no-fund
 COPY . .
 RUN npm run postinstall && npm run build \
     && cp sindora-source.tar.gz dist/ \

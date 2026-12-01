@@ -1,5 +1,5 @@
 diff --git a/package-lock.json b/package-lock.json
-index 8dc300b..dbf9d46 100644
+index 8dc300b..0a25f3f 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -31,7 +31,7 @@
@@ -45,6 +45,19 @@ index 8dc300b..dbf9d46 100644
        "integrity": "sha512-NZKeq9AfyQvEeNlN0zSYAaWrmBffJh3IELMZfRpJVWgrpEbtEpnjvzqBPf+mxoI287JohRDoa+/nsfqqiZmF6g==",
        "license": "MIT",
        "engines": {
+@@ -7124,9 +7127,9 @@
+       }
+     },
+     "node_modules/cross-spawn": {
+-      "version": "7.0.6",
+-      "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
+-      "integrity": "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==",
++      "version": "7.1.0",
++      "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz",
++      "integrity": "sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==",
+       "license": "MIT",
+       "dependencies": {
+         "path-key": "^3.1.0",
 @@ -7786,9 +7789,9 @@
        }
      },
@@ -303,7 +316,7 @@ index 8dc300b..dbf9d46 100644
        "optional": true
      },
 diff --git a/package.json b/package.json
-index 93b2ce2..20605c2 100644
+index 93b2ce2..99a3e0e 100644
 --- a/package.json
 +++ b/package.json
 @@ -69,7 +69,7 @@
@@ -315,14 +328,15 @@ index 93b2ce2..20605c2 100644
      "openid-client": "^6.8.4",
      "otplib": "^12.0.1",
      "passport": "^0.7.0",
-@@ -127,5 +127,9 @@
+@@ -127,5 +127,10 @@
      ],
      "coverageDirectory": "../coverage",
      "testEnvironment": "node"
 +  },
 +  "overrides": {
 +    "mailparser": "3.15.1",
-+    "preview-email": "3.4.2"
++    "preview-email": "3.4.2",
++    "cross-spawn@^7": "7.1.0"
    }
  }
 diff --git a/src/app.module.ts b/src/app.module.ts
