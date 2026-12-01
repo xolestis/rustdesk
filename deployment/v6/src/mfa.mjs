@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes, timingSafeEqual } from 'node:crypto';
 import { generateSecret, generate, generateURI } from 'otplib';
 import QRCode from 'qrcode';
 import { boundedText } from './io.mjs';
@@ -35,7 +35,7 @@ async function validSlot(seed,code) {
   const current = Math.floor(Date.now()/stepMs);
   for (const slot of [current,current-1,current+1]) {
     const expected = await generate({ secret:seed,epoch:slot*(stepMs/1000) });
-    if (expected === code) return slot;
+    if (timingSafeEqual(Buffer.from(expected),Buffer.from(code))) return slot;
   }
   return null;
 }

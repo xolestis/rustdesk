@@ -31,7 +31,7 @@ try {
         if ($Action -eq 'Tls') {
             New-Item -ItemType Directory -Force .lab | Out-Null
             if ((Test-Path .lab/cert.pem) -or (Test-Path .lab/tls-key.pem)) { throw 'Le LAB possède déjà des fichiers TLS. Préserve-les avant de changer de certificat.' }
-            & $gitBash -c "umask 077; openssl req -x509 -newkey rsa:3072 -nodes -days 30 -sha256 -subj '/CN=Sindora V6.1 LAB' -addext 'subjectAltName=IP:$LabIp' -addext 'extendedKeyUsage=serverAuth' -keyout .lab/tls-key.pem -out .lab/cert.pem"
+            & $gitBash -c "umask 077; MSYS2_ARG_CONV_EXCL='*' openssl req -x509 -newkey rsa:3072 -nodes -days 30 -sha256 -subj '/CN=Sindora V6.1 LAB' -addext 'subjectAltName=IP:$LabIp' -addext 'extendedKeyUsage=serverAuth' -keyout .lab/tls-key.pem -out .lab/cert.pem"
             if ($LASTEXITCODE -ne 0) { throw 'La génération du certificat LAB a échoué.' }
             $Https = $true
         }
@@ -49,16 +49,18 @@ try {
         Write-Output "API ${scheme}://${LabIp}:$ApiPort"
     } elseif ($Action -eq 'Build') {
         if ($NoCache) { & $gitBash ./build-images.sh --no-cache } else { & $gitBash ./build-images.sh }
+        if ($LASTEXITCODE -ne 0) { throw "Échec de la compilation Docker (code $LASTEXITCODE)." }
     } elseif ($Action -eq 'Key') {
         $path = Join-Path $PSScriptRoot '.lab\id_ed25519.pub'
         & docker cp sindora-v61-oss-lab-hbbs-oss-1:/root/id_ed25519.pub $path
-        if ($LASTEXITCODE -eq 0) { Get-Content $path }
+        if ($LASTEXITCODE -ne 0) { throw 'Impossible de lire la clé publique du LAB.' }
+        Get-Content $path
     } elseif ($Action -eq 'Password') {
         Get-Content .lab/admin_password
     } else {
         $command = @{ Up='up'; Down='down'; Stop='stop'; Logs='logs'; WatchLogs='watch-logs'; Status='ps' }[$Action]
         & $gitBash ./lab.sh $command
+        if ($LASTEXITCODE -ne 0) { throw "Échec de l'action $Action (code $LASTEXITCODE)." }
     }
-    if ($LASTEXITCODE -ne 0) { throw "Échec de l'action $Action (code $LASTEXITCODE)." }
 }
 finally { Pop-Location }

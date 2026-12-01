@@ -96,6 +96,7 @@ function session(req) {
 
 const maxAuthentications = 4;
 const attempts = new Map();
+const factorAttempts = new Map();
 let verifying = 0;
 async function authenticate(req, res) {
   let data = await body(req);
@@ -116,6 +117,13 @@ async function authenticate(req, res) {
     ok = await checkPassword(data.password, user?.password ?? dummyHash);
     if (ok && user && mfaActive(db,user.id)) {
       if (data.code === undefined || data.code === '') throw new HttpError(428,'Code MFA requis');
+      for (const [id,state] of factorAttempts) if (state.reset<now) factorAttempts.delete(id);
+      const factor = factorAttempts.get(user.id) ?? { count:0,reset:now+60000 };
+      factorAttempts.set(user.id,factor);
+      if (++factor.count>8) {
+        if (factor.count===9) record(db,user.login,'mfa_login_limited');
+        throw new HttpError(429,'Réessaie plus tard');
+      }
       ok = await verifyFactor(db,user.id,data.code);
     }
   }
