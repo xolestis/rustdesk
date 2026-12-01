@@ -1,17 +1,19 @@
+import { createWorkspace } from './workspace.mjs';
 const $ = selector => document.querySelector(selector);
 const content = $('#content');
 const notification = $('#notification');
 let user;
 let page = 'dashboard';
-let search = '';
-let devicePage = 0;
-const routes = [['dashboard','Supervision'],['devices','Appareils'],['groups','Groupes'],['books','Carnets'],
-  ['events','Journaux'],['users','Comptes']];
+let filters = {};
+const routes = [['dashboard','Supervision'],['companies','Clients'],['devices','Équipements'],
+  ['history','Prises en main'],['transfers','Transferts de fichiers'],['books','Carnets d’adresses'],['groups','Groupes'],
+  ['users','Utilisateurs'],['events','Journaux'],['settings','Paramètres']];
+
 
 function el(name, attributes = {}, ...items) {
   const node = document.createElement(name);
   for (const [key, value] of Object.entries(attributes)) {
-    if (key === 'click') node.addEventListener('click', value);
+    if (typeof value === 'function') node.addEventListener(key, value);
     else node.setAttribute(key, value);
   }
   for (const item of items.flat(Infinity)) {
@@ -45,7 +47,7 @@ const select = (name, options, value) => el('select', { name },
 const input = (name, placeholder, type = 'text', options = {}) => el('input', { name, placeholder, type, ...options });
 const button = (label, click, attrs = {}) => el('button', { type: 'button', click, ...attrs }, label);
 const title = (name, help) => [el('h1',{},name), help && el('p',{ class: 'muted' },help)];
-const launch = id => el('a', { class: 'button', href: 'rustdesk://connect/' + encodeURIComponent(id) }, 'Ouvrir RustDesk');
+const launch = id => button('Fiche équipement',()=>navigate('device',{ id }));
 
 function table(headers, rows, empty) {
   if (!rows.length) return el('p', { class: 'muted' }, empty);
@@ -73,13 +75,16 @@ async function run(action) {
 
 function showLogin() {
   user = undefined;
+  workspace.reset();
   $('#navigation').hidden = true;
   $('#account').replaceChildren();
   content.replaceChildren();
+  $('#main').classList.remove('signed-in');
   $('#login').hidden = false;
 }
 
 function showApp() {
+  $('#main').classList.add('signed-in');
   $('#login').hidden = true;
   $('#account').replaceChildren(el('small',{},user.login + ' · ' + (user.role === 'admin' ? 'Administrateur' : 'Technicien')),
     button('Se déconnecter', () => run(async () => { await api('/logout','POST'); showLogin(); })));
@@ -110,33 +115,6 @@ function dashboard(snapshot) {
   ];
 }
 
-function devices(snapshot) {
-  const widget = el('form',{ class: 'toolbar' },label('Rechercher un identifiant',input('id','Identifiant RustDesk','search',{ value: search })),
-    el('button',{ type:'submit' },'Rechercher'));
-  widget.addEventListener('submit', event => {
-    event.preventDefault();
-    search = new FormData(widget).get('id').trim().toLowerCase();
-    devicePage = 0;
-    run(async () => {});
-  });
-  const filtered = snapshot.peers.filter(p => p.id.toLowerCase().includes(search));
-  const size = 100;
-  const max = Math.max(0, Math.ceil(filtered.length / size) - 1);
-  devicePage = Math.min(max, devicePage);
-  const rows = filtered.slice(devicePage * size, (devicePage + 1) * size)
-    .map(p => [p.id,state(p.online),date(p.checkedAt),launch(p.id)]);
-  const pager = max ? el('div',{ class:'actions' },
-    button('Précédent',() => { if (devicePage > 0) { devicePage--; run(async () => {}); } }, devicePage === 0 ? {disabled:''} : {}),
-    el('small',{},`Page ${devicePage + 1} / ${max + 1}`),
-    button('Suivant',() => { if (devicePage < max) { devicePage++; run(async () => {}); } }, devicePage === max ? {disabled:''} : {})) : null;
-  return [
-    ...title('Appareils', 'Registre SQLite OSS et présence HBBS. Export du ' + date(snapshot.registry.sampledAt) +
-      (snapshot.registry.fresh ? '' : ' · données indisponibles ou périmées')),
-    widget, table(['Identifiant','Présence','Observation','Prise en main'],rows,'Aucun appareil dans cette vue.'), pager,
-    el('small',{},'Le lien ouvre le client RustDesk associé sur le poste technicien avec sa configuration actuelle.'),
-  ];
-}
-
 function collections(data, kind) {
   const name = kind === 'group' ? 'Groupes' : 'Carnets d’adresses';
   const admin = user.role === 'admin';
@@ -162,60 +140,29 @@ function collections(data, kind) {
   ];
 }
 
-function accounts(data) {
-  const roles = [['technician','Technicien'],['admin','Administrateur']];
-  return [
-    ...title('Comptes'),
-    form([label('Identifiant',input('login','Identifiant','text',{required:'',maxlength:'48'})),
-      label('Mot de passe', input('password','14 caractères minimum','password',{required:'',minlength:'14',maxlength:'128',autocomplete:'new-password'})),
-      label('Rôle',select('role',roles,'technician'))],
-    'Créer le compte', data => api('/users','POST',data)),
-    data.map(account => el('details',{ class:'panel' },
-      el('summary',{},account.login + ' · ' + (account.role === 'admin' ? 'Administrateur' : 'Technicien') +
-        (account.enabled ? '' : ' · désactivé')),
-      form([label('Rôle',select('role',roles,account.role)),
-        label('État',select('enabled',[['1','Actif'],['0','Désactivé']],String(account.enabled))),
-        label('Remplacer le mot de passe',input('password','Facultatif','password',{minlength:'14',maxlength:'128',autocomplete:'new-password'}))],
-      'Enregistrer', update => api('/users/' + account.id,'PATCH',{ role:update.role,enabled:update.enabled === '1',
-        ...(update.password ? { password:update.password } : {}) })))),
-  ];
-}
-
-function logs(snapshot, history) {
-  const sources = ['hbbs','hbbr'].map(id => {
-    const source = snapshot.logSources[id];
-    return el('p',{ class:'muted' },id.toUpperCase() + ' · ' + (source?.fresh ? 'dernière capture ' + date(source.observedAt) :
-      'source indisponible ou périmée · dernière capture ' + date(source?.observedAt)));
-  });
-  return [
-    ...title('Journaux et historique','Événements observés par les services ou enregistrés par la console.'),
-    sources,
-    el('h2',{},'Événements OSS'),
-    table(['Date','Source','Observation','Identifiant'],history.observed.map(e =>
-      [date(e.at),e.source,e.label,e.device || '—']),'Aucun événement observé.'),
-    el('h2',{},'Historique administratif'),
-    table(['Date','Compte','Action','Cible'],history.administrative.map(e =>
-      [date(e.at),e.actor,({ login:'Connexion',login_rejected:'Connexion refusée',user_created:'Compte créé',user_modified:'Compte modifié',
-        collection_created:'Collection créée',collection_renamed:'Collection renommée',collection_removed:'Collection supprimée',
-        entry_saved:'Entrée enregistrée',entry_removed:'Entrée retirée' })[e.action] ?? e.action,e.target || '—']),
-    'Aucune action enregistrée.'),
-  ];
-}
-
 let revision = 0;
 async function render() {
   if (!user) return;
   const current = ++revision;
-  const selected = page;
-  $('#navigation').replaceChildren(...routes.filter(([id]) => !['events','users'].includes(id) || user.role === 'admin')
-    .map(([id,name]) => button(name,() => { page = id; run(async () => {}); },selected === id ? { 'aria-current':'page' } : {})));
+  const restricted = user.mfa?.required && !user.mfa.active;
+  const selected = restricted?'settings':page;
+  $('#navigation').replaceChildren(...routes.filter(([id])=>restricted?id==='settings':id!=='users'||user.role==='admin')
+    .map(([id,name])=>button(name,()=>navigate(id),selected===id?{ 'aria-current':'page' }:{})));
   let view;
-  if (selected === 'groups' || selected === 'books') view = collections(await api('/collections'), selected === 'groups' ? 'group' : 'book');
-  else if (selected === 'users') view = accounts(await api('/users'));
-  else if (selected === 'events') view = logs(...await Promise.all([api('/snapshot'), api('/events')]));
-  else view = (selected === 'devices' ? devices : dashboard)(await api('/snapshot'));
-  if (current === revision && user) content.replaceChildren(...view.flat(Infinity).filter(Boolean));
+  if (['groups','books'].includes(selected)) view=collections(await api('/collections'),selected==='groups'?'group':'book');
+  else if (['events','history','transfers'].includes(selected)) view=await workspace.history(filters,selected);
+  else if (selected==='settings') view=await workspace.preferences();
+  else if (['companies','devices','device','users'].includes(selected)) view=await workspace[selected](filters);
+  else view=dashboard(await api('/snapshot'));
+  if (current===revision && user) content.replaceChildren(...view.flat(Infinity).filter(Boolean));
 }
+
+function navigate(target,options = {}) {
+  page=target;
+  filters=options;
+  return run(async()=>{ if(options.reloadUser) user=await api('/me'); });
+}
+const workspace = createWorkspace({ el,button,input,label,form,select,title,table,state,date,api,run,navigate,getUser:()=>user });
 
 $('#login-form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -223,6 +170,7 @@ $('#login-form').addEventListener('submit', async event => {
     user = await api('/login','POST',Object.fromEntries(new FormData(event.currentTarget)));
     event.target.reset();
     page = 'dashboard';
+    filters = {};
     showApp();
     notify('');
     await render();
@@ -231,6 +179,6 @@ $('#login-form').addEventListener('submit', async event => {
 try { user = await api('/me'); showApp(); await render(); }
 catch (error) { showLogin(); if (error.message !== 'Connecte-toi') notify(error.message,true); }
 setInterval(() => {
-  if (user && ['dashboard','devices'].includes(page) && !['INPUT','SELECT'].includes(document.activeElement?.tagName))
+  if (user && page==='dashboard' && !['INPUT','SELECT'].includes(document.activeElement?.tagName))
     render().catch(error => notify(error.message, true));
 }, 25000);

@@ -1,0 +1,15 @@
+# Qualification et deux revues
+
+Le workflow V6.1 regroupe compilation, tests Node, intégration des conteneurs OSS, test Chromium et scan des images/sources. Les tests de laboratoire enregistrent des pairs synthétiques et un flux TCP réel relayé par HBBR. Les messages HTTP reproduisent le contrat du client. Une réussite de ce scénario ne prouve ni une session graphique RustDesk entre deux postes ni l’émission effective d’un audit par un client Windows.
+
+## Revue 1
+
+La revue des contrats a identifié les distinctions nécessaires entre autorisation, transport et fin, et le retour 200 vide attendu pour l’audit. Le code a été corrigé pour n’inférer ni durée de session ni réussite de transfert, distinguer la portée client et l’instant d’affectation, et retirer les champs non nécessaires. La première exécution a détecté un conflit de bundle ESM avec qrcode. Les dépendances serveur sont maintenant installées et conservées dans l’image web avec leurs notices, et l’image collecteur en reste indépendante. Le test d’affectation avec notes multilignes a détecté une validation trop stricte. La correction distingue les notes des champs sur une ligne.
+
+## Revue 2
+
+Revalidation de la cohérence du journal et des affectations, de la séparation des deux ports et des sessions, de l’absence de clés natives ou socket Docker, des limites d’API, des doublons, des conflits de déclarations, du nettoyage des métadonnées et du cycle TOTP. Le test de migration reproduit un fichier SQLite V6 et vérifie que le retour V6 repose sur sa sauvegarde ou son volume indépendant.
+
+## Recette humaine
+
+Deux clients standards Windows dans un réseau isolé, parcours graphique direct et relayé, transfert réel, comportement de Windows pour rustdesk:// et scan de QR dans Microsoft Authenticator. Exécuter RECETTE-WINDOWS.md et consigner les observations du client. Les fonctions de serveur fork, l’enforcement de droits natifs et les transferts prouvés par le seul serveur OSS ne font pas partie des capacités V6.1.

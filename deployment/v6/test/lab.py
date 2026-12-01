@@ -17,6 +17,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 ADDR = '192.0.2.2' if os.environ.get('V6_LOCAL_OSS_BIN') else '127.0.0.1'
 WEB = 'http://127.0.0.1:21226'
+API = 'http://127.0.0.1:21227'
 NAT = 21115 if ADDR == '192.0.2.2' else 22215
 RELAY = NAT + 2
 LIVE = '701116010'
@@ -102,13 +103,13 @@ def traffic(a,b, text):
     assert read(a,len(payload)) == payload
 
 
-def request(path, method='GET', obj=None, cookie=None, origin=WEB, extra=None):
+def request(path, method='GET', obj=None, cookie=None, origin=WEB, extra=None, base=WEB):
     headers = {'Origin':origin, 'Content-Type':'application/json'}
     if cookie:
         headers['Cookie'] = cookie
     headers.update(extra or {})
     body = json.dumps(obj).encode() if obj is not None else None
-    req = urllib.request.Request(WEB + path, data=body, method=method, headers=headers)
+    req = urllib.request.Request(base + path, data=body, method=method, headers=headers)
     try:
         response = OPEN.open(req, timeout=6)
     except urllib.error.HTTPError as error:
@@ -138,7 +139,7 @@ def docker(*args, **kwargs):
 
 
 def compose(*args, **kwargs):
-    return docker('compose','--file','compose.lab.yml',*args, **kwargs)
+    return docker('compose','--env-file','.lab/network.env','--file','compose.lab.yml',*args, **kwargs)
 
 
 def run(browser_password, capture, native_logs, export, backup_verify):
@@ -167,12 +168,70 @@ def run(browser_password, capture, native_logs, export, backup_verify):
     password = uuid.uuid4().hex + 'fixture'
     op('/api/users','POST',{'login':'tech-lab','password':password,'role':'technician'})
     technician = login('tech-lab',password)
-    assert operation('/api/snapshot','GET',None,technician)['peers']
+    assert not operation('/api/snapshot','GET',None,technician)['peers']
+    company = op('/api/companies','POST',{'name':'Société LAB','notes':'Ligne 1\nLigne 2'})['id']
+    other = op('/api/companies','POST',{'name':'Autre société'})['id']
+    op(f'/api/companies/{company}','PATCH',{'name':'Sindora LAB'})
+    op('/api/devices','PATCH',{'ids':[LIVE],'company_id':company,'alias':'Poste LAB','notes':'Installation de test'})
+    op('/api/devices','PATCH',{'ids':[OFF],'company_id':other})
+    tech_id = next(u['id'] for u in op('/api/users') if u['login']=='tech-lab')
+    op(f'/api/users/{tech_id}/grants','PUT',{'companies':[company]})
+    operation('/api/devices','GET',None,technician,401)
+    technician = login('tech-lab',password)
+    assert [row['id'] for row in operation('/api/devices','GET',None,technician)]==[LIVE]
+    assert [row['id'] for row in operation('/api/companies','GET',None,technician)]==[company]
+    operation('/api/devices/'+OFF,'GET',None,technician,404)
+    operation('/api/devices/'+OFF+'/launch','POST',{},technician,404)
+    assert operation('/api/devices/'+LIVE+'/launch','POST',{},technician)['uri']=='rustdesk://connect/'+LIVE
+    assert [p['id'] for p in operation('/api/snapshot','GET',None,technician)['peers']]==[LIVE]
+    step('entreprises, affectations, fiches, visibilité par entreprise et lancement journalisé')
     for path in ['/api/events','/api/users']:
         operation(path,'GET',None,technician,403)
     operation('/api/collections','POST',{'name':'Non autorisé','kind':'book'},technician,403)
     assert op('/api/servers',expected=404) == {'error':'Ressource introuvable'}
     assert op('/api/heartbeat','POST',{},404) == {'error':'Ressource introuvable'}
+    def send_api(path,fields,expected=200):
+        status,body,_ = request('/api/'+path,'POST',fields,base=API)
+        assert status==expected,(path,status,body)
+        return body
+    reporter = {'id':LIVE,'uuid':'YWJjLTEyMzQ='}
+    assert request('/api/me',base=API)[0]==404
+    assert send_api('sysinfo',dict(reporter,id=ORPHAN))==b'ID_NOT_FOUND'
+    assert send_api('sysinfo',dict(reporter,hostname='Lab fixture',os='Windows fixture',version='1.5.3',password='DO-NOT-STORE'))==b'SYSINFO_UPDATED'
+    assert send_api('heartbeat',dict(reporter,ver=1005003,conns=[25],modified_at=0))=={}
+    send_api('heartbeat',dict(reporter,uuid='YXNkZmdo'),409)
+    def event(action,nonce,**extra):
+        payload = dict(reporter,conn_id=25,session_id=123,nonce=nonce,**extra)
+        if action: payload['action']=action
+        return send_api('audit/conn',payload)
+    assert event('new','conn-new-nonce')==b''
+    assert event(None,'conn-accepted-nonce',peer=[OFF,'omitted-name'],type=0)==b''
+    time.sleep(.025)
+    assert event('close','conn-close-nonce')==b''
+    transfer = dict(reporter,conn_id=25,nonce='file-emitted-once',peer_id=OFF,type=1,is_file=True,
+        path='C:\\Confidentiel\\test.txt',info=json.dumps({'num':1,'files':[['',35]],'ip':'private-marker'}))
+    assert send_api('audit/file',transfer)==b''
+    assert send_api('audit/file',transfer)==b''
+    assert send_api('audit/alarm',dict(reporter,typ=9,nonce='alarm-fixture'))==b''
+    send_api('audit/file',dict(transfer,type=3),400)
+    send_api('sysinfo',dict(reporter,hostname='x'*33000),413)
+    info = op('/api/devices/'+LIVE)['system']
+    assert info['hostname']=='Lab fixture' and info['heartbeat']
+    declared = op('/api/history?category=session&source=rustdesk-client')['items']
+    assert len(declared)==3
+    authorized = next(x for x in declared if x['kind']=='conn_authorized')
+    assert authorized['declaredEnd'] and authorized['payload']['transport'] is None and authorized['actor'] is None
+    launched = next(row for row in op('/api/history?category=session')['items'] if row['kind']=='launch')
+    assert not launched['payload'] and launched['actor']=='tech-lab'
+    op(f"/api/history/{authorized['id']}/notes",'POST',{'note':'Intervention de test'})
+    table = op('/api/history?category=transfer')['items']
+    assert len(table)==1 and table[0]['payload']['files']==[{'name':'test.txt','size':35}],table
+    assert table[0]['payload']['result'] is None
+    assert 'omitted-name' not in json.dumps(declared) and 'private-marker' not in json.dumps(table)
+    status, csv, headers = request('/api/journal.csv?category=transfer',cookie=technician)
+    assert status==200 and b'test.txt' in csv and headers['Content-Type'].startswith('text/csv')
+    step('HTTP client simulé conforme au code 1.5.3, séparation, taille, dédoublonnage, conflit UUID et CSV')
+    step('historique persistant de lancement, autorisation et fin déclarées, note et métadonnées de transfert sans résultat')
     for kind in ['book','group']:
         op('/api/collections','POST',{'name':'LAB '+kind,'kind':kind})
     group = next(c for c in op('/api/collections') if c['kind'] == 'group')
@@ -182,7 +241,7 @@ def run(browser_password, capture, native_logs, export, backup_verify):
     tech_id = next(u['id'] for u in op('/api/users') if u['login']=='tech-lab')
     op(f'/api/users/{tech_id}','PATCH',{'enabled':False})
     operation('/api/snapshot','GET',None,technician,401)
-    step('RBAC technicien, carnets et groupes, révocation, API Databk et client désactivées')
+    step('RBAC technicien, carnets et groupes, révocation, routes Databk absentes sur la console administrative')
     with contextlib.ExitStack() as stack:
         a,b = relay(stack,native_logs)
         traffic(a,b,'avant collecte')
@@ -206,11 +265,41 @@ def run(browser_password, capture, native_logs, export, backup_verify):
     assert any(e['kind']=='presence' and e.get('device')==OFF for e in history['observed'])
     assert any(e['action']=='entry_saved' for e in history['administrative'])
     step('passage hors ligne mesuré, flux TCP bidirectionnel maintenu pendant les sondes, journaux et événements réels')
+    assert eventually(lambda: any(event['kind']=='relay_paired' for event in op('/api/history?category=session')['items']))
     backup_verify()
     step('sauvegarde SQLite et restauration dans un espace neuf avec révocation des sessions')
     if os.environ.get('V6_BROWSER_PATH'):
         subprocess.run(['node','test/browser.mjs'],cwd=ROOT,
                        env=dict(os.environ,V6_BROWSER_PASSWORD=browser_password),check=True)
+    enrollment = op('/api/mfa/enroll','POST')
+    assert enrollment['image'].startswith('data:image/png;base64,')
+    import base64, hmac
+    key = base64.b32decode(enrollment['secret']+'='*((-len(enrollment['secret']))%8))
+    def code(slot):
+        digest=hmac.new(key,struct.pack('>Q',slot),'sha1').digest()
+        start=digest[-1]&15
+        return str((struct.unpack('>I',digest[start:start+4])[0]&0x7fffffff)%1000000).zfill(6)
+    slot=int(time.time())//30
+    op('/api/mfa/confirm','POST',{'code':code(slot-2)},400)
+    codes=op('/api/mfa/confirm','POST',{'code':code(slot)})['codes']
+    assert len(codes)==10 and len(set(codes))==10
+    identity={'login':'admin','password':browser_password}
+    def authenticate(data,expected):
+        status,_,headers=request('/api/login','POST',data)
+        assert status==expected,status
+        return headers.get('Set-Cookie','').split(';')[0]
+    authenticate(identity,428)
+    authenticate(dict(identity,code=code(slot)),401)
+    next_cookie=authenticate(dict(identity,code=code(slot+1)),200)
+    authenticate(dict(identity,code=code(slot+1)),401)
+    authenticate(dict(identity,code=codes[0]),200)
+    authenticate(dict(identity,code=codes[0]),401)
+    op('/api/settings','PATCH',{'retention':30,'require_mfa':True})
+    operation('/api/snapshot','GET',None,next_cookie,401)
+    final_cookie=authenticate(dict(identity,code=codes[1]),200)
+    operation('/api/settings','GET',None,final_cookie)
+    step('MFA QR, confirmation, anti-rejeu, récupération à usage unique et révocation après activation de la politique')
+
 
 
 
@@ -231,7 +320,7 @@ def container():
         script = "const {DatabaseSync}=require('node:sqlite');const d=new DatabaseSync(process.argv[1],{readOnly:true});if(!d.prepare(\"SELECT name FROM collections WHERE name='Groupe LAB'\").get() || d.prepare('SELECT * FROM sessions').get())process.exit(1);"
         compose('exec','-T','console','node','-e',script,prefix+'-restore.sqlite')
     allowed = {
-        'console':{'/data','/state','/run/secrets/admin_password'},
+        'console':{'/data','/state','/run/secrets/admin_password','/run/secrets/mfa_key'},
         'collector':{'/input','/logs','/state'},
         'exporter':{'/registry','/input'},
     }
@@ -240,12 +329,12 @@ def container():
         cfg = json.loads(docker('inspect',name))[0]
         mounts = {m['Destination']:m for m in cfg['Mounts']}
         assert set(mounts) == targets and all(mounts[target]['RW'] is False for target in mounts
-          if target in ({'/state','/run/secrets/admin_password'} if service == 'console' else {'/logs','/input'} if service=='collector' else {'/registry'}))
+          if target in ({'/state','/run/secrets/admin_password','/run/secrets/mfa_key'} if service == 'console' else {'/logs','/input'} if service=='collector' else {'/registry'}))
         assert cfg['Config']['User']=='1000:1000'
         assert cfg['HostConfig']['Privileged'] is False and cfg['HostConfig']['ReadonlyRootfs']
         assert 'ALL' in cfg['HostConfig']['CapDrop']
-        assert cfg['HostConfig']['NetworkMode'] == {'console':'sindora-v6-oss-lab_browser',
-          'collector':'sindora-v6-oss-lab_native','exporter':'none'}[service]
+        assert cfg['HostConfig']['NetworkMode'] == {'console':'sindora-v61-oss-lab_browser',
+          'collector':'sindora-v61-oss-lab_native','exporter':'none'}[service]
         assert not any('V6_ADMIN_PASSWORD=' in e for e in cfg['Config']['Env'])
     assert compose('exec','-T','collector','node','-e',"const f=require('fs');for(const p of ['/run/secrets/admin_password','/root/id_ed25519','/var/run/docker.sock'])if(f.existsSync(p))process.exit(1)").strip()==''
     step('droits des trois conteneurs, absence de docker.sock et ACL du secret console')
@@ -284,8 +373,9 @@ def local():
             eventually(listen)
         secret = uuid.uuid4().hex
         (folder/'password').write_text(secret)
+        (folder/'mfa').write_text(uuid.uuid4().hex+uuid.uuid4().hex)
         paths = dict(os.environ,V6_DATA_DIR=str(folder/'admin'),V6_SNAPSHOT=str(folder/'state/snapshot.json'),
-          V6_ADMIN_PASSWORD_FILE=str(folder/'password'),V6_ORIGIN=WEB,V6_PORT='21226',V6_INSECURE_LAB='1',
+          V6_ADMIN_PASSWORD_FILE=str(folder/'password'),V61_MFA_KEY_FILE=str(folder/'mfa'),V61_API_PORT='21227',V6_ORIGIN=WEB,V6_PORT='21226',V6_INSECURE_LAB='1',
           V6_INPUT_DIR=str(folder/'in'),V6_HBBS_HOST=ADDR,V6_HBBR_HOST=ADDR,V6_INTERVAL_MS='5000')
         start(['node','dist/server.mjs'],ROOT,paths,folder/'server')
         start(['node','dist/collector.mjs'],ROOT,paths,folder/'collector')
@@ -309,6 +399,8 @@ def local():
             with sqlite3.connect(destination) as db:
                 assert db.execute("SELECT id FROM collections WHERE name='Groupe LAB'").fetchone()
                 assert not db.execute('SELECT * FROM sessions').fetchone()
+                assert db.execute('PRAGMA user_version').fetchone()[0]==2
+                assert db.execute('SELECT id FROM companies').fetchone()
             assert hashlib.sha256(key.read_bytes()).digest() == digest
         run(secret,capture,logs,export,backup_verify)
 

@@ -15,12 +15,13 @@
     <span class="product">Console RustDesk</span>
     <div id="account" class="account"></div>
   </header>
-  <main>
+  <main id="main">
     <section id="login" hidden>
       <h1>Connexion</h1>
       <form id="login-form" class="stack">
         <label>Identifiant <input name="login" autocomplete="username" required maxlength="48"></label>
         <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <label>Code MFA ou de récupération <input name="code" autocomplete="one-time-code" maxlength="40"></label>
         <button type="submit">Se connecter</button>
       </form>
     </section>

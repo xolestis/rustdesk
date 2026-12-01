@@ -1,0 +1,80 @@
+name: Sindora RustDesk V6.1 OSS Native
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [v6.1-oss-native]
+    paths: ['deployment/v6/**', 'branding/**', '.github/workflows/v61-oss-native.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: deployment/v6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - name: Compiler et tester
+        run: |
+          set -o pipefail
+          mkdir -p artifacts
+          npm ci --no-audit --no-fund --registry=https://registry.npmjs.org
+          npm run build 2>&1 | tee artifacts/build-node.txt
+          npm test 2>&1 | tee artifacts/tests-node.txt
+          bash build-images.sh 2>&1 | tee artifacts/build-docker.txt
+          tag=$(git rev-parse --short=12 HEAD)
+          docker image inspect "sindora-v61-web:$tag" "sindora-v61-collector:$tag" --format '{{.Id}} {{json .RepoTags}} {{index .Config.Labels "org.opencontainers.image.revision"}}' > artifacts/images.txt
+          docker save "sindora-v61-web:$tag" "sindora-v61-collector:$tag" | gzip > artifacts/sindora-v61-images.tar.gz
+          git -C ../.. archive HEAD deployment/v6 branding .github/workflows/v61-oss-native.yml | gzip > artifacts/sindora-v61-sources.tar.gz
+          cd artifacts
+          sha256sum sindora-v61-images.tar.gz sindora-v61-sources.tar.gz > SHA256SUMS
+      - name: Intégration Docker sur OSS officiel
+        run: |
+          set -Eeuo pipefail
+          source sources.lock
+          export OSS_IMAGE V6_TAG=$(git rev-parse --short=12 HEAD)
+          export NODE_PATH="$RUNNER_TEMP/sindora-v61-browser/node_modules"
+          npm install --prefix "$RUNNER_TEMP/sindora-v61-browser" --no-save --no-audit --no-fund playwright@1.62.1
+          V6_BROWSER_PATH=$(command -v google-chrome)
+          export V6_BROWSER_PATH
+          trap 'bash lab.sh down' EXIT
+          bash lab.sh up
+          bash lab.sh ps
+          python3 -u test/lab.py 2>&1 | tee artifacts/integration-oss.txt
+      - name: Scanner les images V6 et les sources
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p artifacts
+          gh release download v0.69.3 --repo aquasecurity/trivy --pattern trivy_0.69.3_Linux-64bit.tar.gz --pattern trivy_0.69.3_checksums.txt --dir "$RUNNER_TEMP"
+          (
+            cd "$RUNNER_TEMP"
+            grep ' trivy_0.69.3_Linux-64bit.tar.gz$' trivy_0.69.3_checksums.txt | sha256sum --check
+            tar -xzf trivy_0.69.3_Linux-64bit.tar.gz trivy
+          )
+          trivy="$RUNNER_TEMP/trivy"
+          tag=$(git rev-parse --short=12 HEAD)
+          for name in web collector; do
+            "$trivy" image --image-src docker --scanners vuln --format json --output "artifacts/$name-image.json" "sindora-v61-$name:$tag"
+            "$trivy" image --image-src docker --format cyclonedx --output "artifacts/$name-sbom.json" "sindora-v61-$name:$tag"
+          done
+          "$trivy" fs --scanners vuln,secret --include-dev-deps --skip-dirs .lab --skip-dirs artifacts --skip-dirs dist --skip-dirs node_modules --format json --output artifacts/source-scan.json .
+          jq -s '[.[] | .Results[]? | (.Vulnerabilities[]? | select(.Severity=="HIGH" or .Severity=="CRITICAL") | {VulnerabilityID,PkgName,InstalledVersion,FixedVersion}), (.Secrets[]? | {RuleID})]' artifacts/*-image.json artifacts/source-scan.json | tee artifacts/security-summary.json
+          jq -e 'length == 0' artifacts/security-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sindora-v61-oss-native-${{ github.sha }}
+          path: deployment/v6/artifacts
+          if-no-files-found: error
+          retention-days: 30

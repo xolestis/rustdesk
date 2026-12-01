@@ -7,9 +7,12 @@ const [, , action, sourceArg, destinationArg] = process.argv;
 function validate(db) {
   db.exec('PRAGMA trusted_schema=OFF; PRAGMA query_only=ON;');
   if (db.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok' ||
-      db.prepare('PRAGMA user_version').get().user_version !== 1 ||
+      ![1,2].includes(db.prepare('PRAGMA user_version').get().user_version) ||
       db.prepare('PRAGMA foreign_key_check').get()) throw Error('SQLite integrity or version');
-  for (const name of ['users','sessions','collections','entries','audit'])
+  const version = db.prepare('PRAGMA user_version').get().user_version;
+  const tables = ['users','sessions','collections','entries','audit',...(version===2?
+    ['companies','devices','grants','settings','events','client_state','user_mfa','recovery','intervention_notes']:[])];
+  for (const name of tables)
     if (!db.prepare("SELECT name FROM sqlite_schema WHERE name=? AND type='table'").get(name))
       throw Error('Unexpected console schema');
 }

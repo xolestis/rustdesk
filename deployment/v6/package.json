@@ -1,12 +1,20 @@
 {
-  "name": "sindora-v6-oss-native",
-  "version": "6.0.0",
+  "name": "sindora-v61-oss-native",
+  "version": "6.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test test/*.test.mjs"
   },
-  "devDependencies": { "esbuild": "0.28.1" }
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  },
+  "dependencies": {
+    "otplib": "13.6.0",
+    "qrcode": "1.5.4"
+  }
 }

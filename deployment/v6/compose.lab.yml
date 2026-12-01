@@ -1,4 +1,4 @@
-name: sindora-v6-oss-lab
+name: sindora-v61-oss-lab
 
 x-unprivileged: &unprivileged
   user: "1000:1000"
@@ -12,17 +12,23 @@ x-unprivileged: &unprivileged
 services:
   console:
     <<: *unprivileged
-    image: sindora-v6-web:${V6_TAG:?Use lab.sh}
+    image: sindora-v61-web:${V6_TAG:?Use lab.sh}
     pull_policy: never
     environment:
       V6_ORIGIN: "${V6_ORIGIN:-http://127.0.0.1:21226}"
+      V61_LAB_LAN: "${V61_LAB_LAN:-0}"
+      V61_API_PORT: "8081"
+      V61_API_ORIGIN: "${V61_API_ORIGIN:-http://127.0.0.1:21227}"
+      V61_API_ALLOWED_IPS: "${V61_API_ALLOWED_IPS:-}"
+      V61_MFA_KEY_FILE: /run/secrets/mfa_key
       V6_INSECURE_LAB: "1"
-    secrets: [admin_password]
+    secrets: [admin_password,mfa_key]
     volumes:
       - console_data:/data
       - collected:/state:ro
     ports:
-      - "127.0.0.1:21226:8080/tcp"
+      - "${V61_BIND_IP:-127.0.0.1}:${V61_WEB_PORT:-21226}:8080/tcp"
+      - "${V61_BIND_IP:-127.0.0.1}:${V61_API_EXTERNAL_PORT:-21227}:8081/tcp"
     networks: [browser]
     healthcheck:
       test:
@@ -30,8 +36,10 @@ services:
         - node
         - -e
         - >-
-          require('node:http').get('http://127.0.0.1:8080/api/health',
-          {headers:{Host:new URL(process.env.V6_ORIGIN).host}},
+          const secure=Boolean(process.env.V61_TLS_CERT);
+          const origin=new URL(process.env.V6_ORIGIN);
+          require(secure?'node:https':'node:http').get((secure?'https':'http')+'://127.0.0.1:8080/api/health',
+          {headers:{Host:origin.host},...(secure?{ca:require('node:fs').readFileSync(process.env.V61_TLS_CERT),checkServerIdentity:(_,cert)=>require('node:tls').checkServerIdentity(origin.hostname,cert)}:{})},
           response=>{response.resume();process.exitCode=response.statusCode===200?0:1;})
           .on('error',()=>{process.exitCode=1;});
       interval: 3s
@@ -40,7 +48,7 @@ services:
 
   collector:
     <<: *unprivileged
-    image: sindora-v6-collector:${V6_TAG:?Use lab.sh}
+    image: sindora-v61-collector:${V6_TAG:?Use lab.sh}
     pull_policy: never
     environment:
       V6_LOG_DIR: /logs
@@ -53,7 +61,7 @@ services:
 
   exporter:
     <<: *unprivileged
-    image: sindora-v6-collector:${V6_TAG:?Use lab.sh}
+    image: sindora-v61-collector:${V6_TAG:?Use lab.sh}
     pull_policy: never
     network_mode: none
     entrypoint: ["/bin/sh", "-ec"]
@@ -71,7 +79,7 @@ services:
   hbbs-oss:
     image: "${OSS_IMAGE:?Use sources.lock}"
     entrypoint: ["/usr/bin/hbbs"]
-    command: ["-r", "127.0.0.1:22217"]
+    command: ["-r", "${V61_RELAY_ADVERTISE:-127.0.0.1:22217}"]
     environment:
       DB_URL: /registry/db_v2.sqlite3
     working_dir: /root
@@ -79,9 +87,9 @@ services:
       - oss_identity:/root
       - oss_registry:/registry
     ports:
-      - "127.0.0.1:22215:21115/tcp"
-      - "127.0.0.1:22216:21116/tcp"
-      - "127.0.0.1:22216:21116/udp"
+      - "${V61_BIND_IP:-127.0.0.1}:${V61_NAT_PORT:-22215}:21115/tcp"
+      - "${V61_BIND_IP:-127.0.0.1}:${V61_ID_PORT:-22216}:21116/tcp"
+      - "${V61_BIND_IP:-127.0.0.1}:${V61_ID_PORT:-22216}:21116/udp"
     networks: [native]
 
   hbbr-oss:
@@ -91,12 +99,14 @@ services:
     volumes:
       - oss_identity:/root
     ports:
-      - "127.0.0.1:22217:21117/tcp"
+      - "${V61_BIND_IP:-127.0.0.1}:${V61_RELAY_PORT:-22217}:21117/tcp"
     networks: [native]
 
 secrets:
   admin_password:
     file: ./.lab/admin_password
+  mfa_key:
+    file: ./.lab/mfa_key
 
 volumes:
   console_data:

@@ -1,3 +1,4 @@
+import { migration61 } from './schema61.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -19,7 +20,7 @@ export async function checkPassword(password, hash) {
   return timingSafeEqual(actual, Buffer.from(reference, 'hex'));
 }
 
-const schema = `
+export const legacySchema = `
 BEGIN IMMEDIATE;
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, login TEXT UNIQUE NOT NULL, password TEXT NOT NULL,
@@ -46,16 +47,17 @@ COMMIT;
 export function openStore(path) {
   const store = new DatabaseSync(path, { timeout: 5000 });
   const { user_version } = store.prepare('PRAGMA user_version').get();
-  if (user_version > 1) { store.close(); throw Error('Unsupported database schema'); }
+  if (user_version > 2) { store.close(); throw Error('Unsupported database schema'); }
   store.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF;');
-  if (user_version === 0) store.exec(schema);
+  if (user_version === 0) store.exec(legacySchema);
+  if (user_version < 2) store.exec(migration61);
   return store;
 }
 
 export function record(store, actor, action, target = '') {
-  store.prepare('INSERT INTO audit (at,actor,action,target) VALUES (?,?,?,?)')
-    .run(new Date().toISOString(), actor, action, target);
-  store.exec('DELETE FROM audit WHERE id <= (SELECT max(id) - 5000 FROM audit)');
+  const category = action.startsWith('mfa_') || action.startsWith('login') ? 'auth' : 'administration';
+  store.prepare("INSERT INTO events(at,category,kind,source,actor,payload) VALUES (?,?,?,'console',?,?)")
+    .run(Date.now(),category,action,actor,JSON.stringify({target}));
 }
 
 export function transaction(store, run) {

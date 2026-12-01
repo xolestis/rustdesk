@@ -7,7 +7,7 @@ COPY deployment/v6/build.mjs ./
 COPY deployment/v6/src ./src
 COPY deployment/v6/web ./web
 COPY branding /workspace/branding
-RUN npm run build
+RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM ${NODE_IMAGE} AS runtime
 WORKDIR /app
@@ -26,6 +26,7 @@ LABEL org.opencontainers.image.source="https://github.com/xolestis/rustdesk" \
       org.opencontainers.image.revision=${REVISION}
 COPY --from=builder /workspace/deployment/v6/dist/server.mjs /workspace/deployment/v6/dist/backup.mjs ./
 COPY --from=builder /workspace/deployment/v6/dist/web ./web
+COPY --from=builder /workspace/deployment/v6/node_modules ./node_modules
 ENTRYPOINT ["node","/app/server.mjs"]
 
 FROM runtime AS collector

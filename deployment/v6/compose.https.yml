@@ -1,0 +1,11 @@
+services:
+  console:
+    environment:
+      V61_TLS_CERT: /run/secrets/lab_cert
+      V61_TLS_KEY: /run/secrets/lab_tls_key
+    secrets: [lab_cert,lab_tls_key]
+secrets:
+  lab_cert:
+    file: ./.lab/cert.pem
+  lab_tls_key:
+    file: ./.lab/tls-key.pem
