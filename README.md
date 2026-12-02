@@ -1,5 +1,8 @@
 # Console Sindora
 
+Branche V7 Databk Native. [Architecture et documentation](deployment/v7/README.md) · [Démarrage Windows](deployment/v7/docs/RECETTE.md). Les documents de la V6.1 et du kit frontend sont conservés à titre de référence.
+
+
 La branche V6.1 documente la [console OSS Native](deployment/v6/README.md) et la [recette Windows](deployment/v6/docs/RECETTE-WINDOWS.md).
 
 ## Kit de personnalisation historique

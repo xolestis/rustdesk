@@ -91,7 +91,7 @@ def main():
     request('device-groups','POST',{'name':'Société LAB','note':'Société de test'},token=token)
     groups=accessible('device-groups?pageSize=100')['data']
     group=next(item for item in groups if item['name']=='Société LAB')
-    request('device-groups/'+group['guid'],'POST',[native['guid']],token=token)
+    request('device-groups/'+group['guid'],'POST',[ID],token=token)
     assert eventually(lambda: device() and 'Société LAB' in json.dumps(device(),ensure_ascii=False))
     assert all(item['guid']!=native['guid'] for item in accessible('devices?unassigned=1')['data'])
     print('PASS | sysinfo, heartbeat, groupe entreprise, affectation et filtre sans groupe Databk',flush=True)

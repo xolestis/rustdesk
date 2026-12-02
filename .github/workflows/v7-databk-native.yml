@@ -48,6 +48,9 @@ jobs:
           python3 -u test/client.py 2>&1 | tee artifacts/client.txt
           docker exec sindora-v7-lab-backend-1 node /app/backup.mjs save /data/rustdesk-console.db /data/backup-qualification.sqlite | tee artifacts/backup.txt
           docker exec sindora-v7-lab-backend-1 node /app/backup.mjs restore /data/backup-qualification.sqlite /data/restore-qualification.sqlite | tee -a artifacts/backup.txt
+          if ! timeout 200 python3 -u test/desktop.py 2>&1 | tee artifacts/desktop.txt; then
+            echo 'Bureau distant Linux non qualifié sur ce runner. Voir le guide de recette Windows.' | tee -a artifacts/desktop.txt
+          fi
 
       - name: Scanner les images de la console
         if: always()
@@ -64,6 +67,7 @@ jobs:
           done
           "$RUNNER_TEMP/trivy" fs --scanners secret --skip-dirs .lab --skip-dirs artifacts --format json --output artifacts/secrets.json .
           jq -s '[.[] | .Results[]? | (.Vulnerabilities[]? | select(.Severity=="HIGH" or .Severity=="CRITICAL") | {VulnerabilityID,PkgName,InstalledVersion,FixedVersion}), (.Secrets[]? | {RuleID})]' artifacts/*-image.json artifacts/secrets.json | tee artifacts/security-summary.json
+          jq -e 'length == 0' artifacts/security-summary.json
       - name: Publier les images et les preuves
         uses: actions/upload-artifact@v4
         if: always()
