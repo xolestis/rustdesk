@@ -1,5 +1,4 @@
 """Check the true HTTP exchange of the installed standard 1.5.3 service."""
-import json
 import os
 from pathlib import Path
 import re
@@ -31,7 +30,10 @@ with (testdir/'client.log').open('wb') as log:
             assert process.poll() is None, 'Arrêt prématuré du client officiel'
             data=request('devices?pageSize=100',token=token)['data']
             web=subprocess.check_output(['docker','logs','sindora-v7-lab-web-1'],text=True,stderr=subprocess.STDOUT)
-            return any(str(d.get('id'))!='701116275' and '1.5.3' in json.dumps(d) for d in data) and all(
+            def official(item):
+                info=item.get('info',{})
+                return str(item.get('id'))!='701116275' and item.get('is_online') and info.get('version')=='1.5.3' and info.get('os') and info.get('device_name')
+            return any(official(item) for item in data) and all(
                 re.search(r'8081 "POST /api/'+p+r'" 2\d\d',web) for p in ('sysinfo','heartbeat'))
         eventually(collected,105)
         print('PASS | AppImage officielle 1.5.3, registre OSS et télémétrie sysinfo/heartbeat dans Databk')

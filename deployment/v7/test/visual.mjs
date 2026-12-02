@@ -86,6 +86,8 @@ try {
     }
     if (version==='Sindora') {
       assert.ok(observations.connexion.title.includes('Sindora'));
+      assert.equal(await page.getByText('OpenAPI',{ exact:true }).count(),0);
+      assert.equal(await page.getByText('Tableau de bord',{ exact:true }).count(),1);
       for (const path of ['/servers','/web-client','/custom-client','/settings/web-client'])
         assert.equal((await page.request.get(web+path)).status(),404);
     }

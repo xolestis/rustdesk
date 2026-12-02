@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -16,7 +17,6 @@ from integration import ROOT, eventually, request
 
 assert os.environ.get('GITHUB_ACTIONS')=='true'
 release = Path(os.environ['V7_CLIENT_FIXTURE'])
-binary = release/'squashfs-root/AppRun'
 public = (release/'oss.pub').read_text().strip()
 assert re.fullmatch(r'[A-Za-z0-9+/=]+',public)
 suffix = secrets.token_hex(4)
@@ -37,6 +37,8 @@ def terminate(process):
 with tempfile.TemporaryDirectory(prefix='v7-desktop-') as name:
     temp=Path(name)
     temp.chmod(0o755)
+    shutil.copytree(release/'squashfs-root',temp/'release',symlinks=True)
+    binary = temp/'release/AppRun'
     users=[]
     host=None
     def profile(role,device):
@@ -65,7 +67,7 @@ with tempfile.TemporaryDirectory(prefix='v7-desktop-') as name:
             return subprocess.Popen(['sudo','-n','-u',user,'env',
                 'HOME='+str(home),'XDG_RUNTIME_DIR='+str(home/'run'),'XDG_CONFIG_HOME='+str(home/'cfg'),
                 'RUST_LOG=info','dbus-run-session','--','xvfb-run','-a','-s','-screen 0 1280x900x24',
-                str(binary),*args],stdout=log,stderr=log,start_new_session=True)
+                str(binary),*args],cwd=home,stdout=log,stderr=log,start_new_session=True)
 
     def reports(device):
         response=request('audits/conn?pageSize=50&deviceId='+device,token=token)
@@ -110,7 +112,15 @@ with tempfile.TemporaryDirectory(prefix='v7-desktop-') as name:
             print('PASS | 2 clients Linux officiels : bureau distant '+label+', vidéo et autorisation/fin Databk',flush=True)
     finally:
         if host is not None: terminate(host)
+        classes = ('Permission denied','not found','cannot open','Xvfb failed','libGL error','User not known')
+        for log in temp.glob('*.log'):
+            errors=log.read_text(errors='replace') if log.exists() else ''
+            print('Démarrage '+log.stem+' : '+', '.join(e for e in classes if e.lower() in errors.lower()) if errors else
+                  'Démarrage '+log.stem+' : aucun diagnostic sur la sortie',flush=True)
         for user in users:
             subprocess.run(['sudo','-n','pkill','-TERM','-u',user],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        root('chown','-R',str(os.getuid())+':'+str(os.getgid()),temp)
+        for user in users:
+            subprocess.run(['sudo','-n','userdel',user],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         # Only disclose exit categories and evidence. Client logs may contain temporary passwords.
         print('Parcours graphiques mesurés : '+(', '.join(proofs) or 'aucun'),flush=True)

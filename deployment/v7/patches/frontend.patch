@@ -392,10 +392,33 @@ index 85afc61..5807bdb 100644
          headerTitle={
            <FormattedMessage
 diff --git a/src/pages/dashboard/DashboardContent.tsx b/src/pages/dashboard/DashboardContent.tsx
-index e89e7b6..387d081 100644
+index e89e7b6..fbbb92b 100644
 --- a/src/pages/dashboard/DashboardContent.tsx
 +++ b/src/pages/dashboard/DashboardContent.tsx
-@@ -414,7 +414,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+@@ -128,7 +128,7 @@ const OverviewCard: React.FC<{
+                 {icon}
+               </span>
+               <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+-                <Text
++                <Text title={title}
+                   style={{
+                     fontSize: titleFontSize,
+                     fontWeight: 500,
+@@ -145,11 +145,10 @@ const OverviewCard: React.FC<{
+             <div
+               style={{
+                 marginTop: 4,
+-                overflow: 'hidden',
+-                whiteSpace: 'nowrap',
++                overflowWrap: 'anywhere',
+               }}
+             >
+-              <Space size={8}>
++              <Space wrap size={[8, 0]}>
+                 {ringData.map((item) => (
+                   <Text key={item.label} style={{ fontSize: labelFontSize }}>
+                     <span
+@@ -414,7 +413,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                  {
                    label: intl.formatMessage({
                      id: 'pages.dashboard.successCount',
@@ -404,7 +427,7 @@ index e89e7b6..387d081 100644
                    }),
                    value: data?.connections.successCount || 0,
                    color: '#722ed1',
-@@ -422,7 +422,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+@@ -422,7 +421,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                  {
                    label: intl.formatMessage({
                      id: 'pages.dashboard.failureCount',
