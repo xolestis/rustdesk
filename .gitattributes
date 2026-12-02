@@ -1,1 +1,3 @@
 deployment/v5/patches/*.patch -whitespace
+deployment/v7/** text eol=lf
+deployment/v7/patches/*.patch -whitespace

@@ -15,7 +15,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action Key
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action Password
 ```
 
-Si tu charges l’archive d’images, vérifie son SHA-256 avec Get-FileHash, utilise le commit des images, puis docker load -i suivi de l’action Up. Build -NoCache force la reconstruction. L’action Key utilise docker cp. Commencer dans un profil de navigateur LAB neuf si une ancienne version utilisait déjà cette origine. La console s’ouvre sur http://192.168.10.161:21114, compte databk et mot de passe généré par LAB.
+Pour utiliser les images CI, vérifier les empreintes des fichiers avec Get-FileHash et SHA256SUMS. Se placer sur le commit qui correspond aux images, puis exécuter docker load -i .\sindora-images.tar.gz depuis le dossier contenant le fichier. L’action Up remplace l’étape Build dans ce parcours. L’option Build -NoCache force une reconstruction. L’action Key utilise docker cp. Commencer dans un profil de navigateur LAB neuf si une ancienne version utilisait déjà cette origine. La console s’ouvre sur http://192.168.10.161:21114, compte databk et mot de passe généré par LAB.
 
 | Champ RustDesk standard 1.5.3 | Valeur |
 |---|---|

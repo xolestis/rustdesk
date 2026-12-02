@@ -12,6 +12,7 @@ mkdir -p "$v7/artifacts" "$work/kit"
 fetch_source() {
   local name=$1 revision=$2
   git init -q "$work/$name"
+  git -C "$work/$name" config core.autocrlf false
   git -C "$work/$name" fetch -q --depth 1 "https://github.com/databk/rustdesk-console$3.git" "$revision"
   git -C "$work/$name" checkout --detach -q FETCH_HEAD
   test "$(git -C "$work/$name" rev-parse HEAD)" = "$revision"
