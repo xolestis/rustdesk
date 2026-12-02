@@ -46,6 +46,8 @@ jobs:
           (cd "$V7_CLIENT_FIXTURE" && ./client.AppImage --appimage-extract >/dev/null)
           "$V7_CLIENT_FIXTURE/squashfs-root/AppRun" --version | tee artifacts/client-version.txt
           python3 -u test/client.py 2>&1 | tee artifacts/client.txt
+          docker exec sindora-v7-lab-backend-1 node /app/backup.mjs save /data/rustdesk-console.db /data/backup-qualification.sqlite | tee artifacts/backup.txt
+          docker exec sindora-v7-lab-backend-1 node /app/backup.mjs restore /data/backup-qualification.sqlite /data/restore-qualification.sqlite | tee -a artifacts/backup.txt
 
       - name: Scanner les images de la console
         if: always()

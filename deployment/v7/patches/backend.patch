@@ -1,5 +1,5 @@
 diff --git a/package-lock.json b/package-lock.json
-index 8dc300b..0a25f3f 100644
+index 8dc300b..15c81f2 100644
 --- a/package-lock.json
 +++ b/package-lock.json
 @@ -31,7 +31,7 @@
@@ -11,7 +11,26 @@ index 8dc300b..0a25f3f 100644
          "openid-client": "^6.8.4",
          "otplib": "^12.0.1",
          "passport": "^0.7.0",
-@@ -5843,15 +5843,18 @@
+@@ -2746,18 +2746,6 @@
+         "url": "https://github.com/chalk/wrap-ansi?sponsor=1"
+       }
+     },
+-    "node_modules/@isaacs/fs-minipass": {
+-      "version": "4.0.1",
+-      "resolved": "https://registry.npmjs.org/@isaacs/fs-minipass/-/fs-minipass-4.0.1.tgz",
+-      "integrity": "sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==",
+-      "license": "ISC",
+-      "dependencies": {
+-        "minipass": "^7.0.4"
+-      },
+-      "engines": {
+-        "node": ">=18.0.0"
+-      }
+-    },
+     "node_modules/@isaacs/nonrecursive-glob-match": {
+       "version": "1.1.0",
+       "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
+@@ -5843,15 +5831,18 @@
        "license": "Apache-2.0"
      },
      "node_modules/@zone-eu/mailsplit": {
@@ -36,7 +55,7 @@ index 8dc300b..0a25f3f 100644
        }
      },
      "node_modules/a-sync-waterfall": {
-@@ -6156,7 +6159,7 @@
+@@ -6156,7 +6147,7 @@
      },
      "node_modules/aws-ssl-profiles": {
        "version": "1.1.2",
@@ -45,7 +64,23 @@ index 8dc300b..0a25f3f 100644
        "integrity": "sha512-NZKeq9AfyQvEeNlN0zSYAaWrmBffJh3IELMZfRpJVWgrpEbtEpnjvzqBPf+mxoI287JohRDoa+/nsfqqiZmF6g==",
        "license": "MIT",
        "engines": {
-@@ -7124,9 +7127,9 @@
+@@ -6727,15 +6718,6 @@
+         "node": ">=20.18.1"
+       }
+     },
+-    "node_modules/chownr": {
+-      "version": "3.0.0",
+-      "resolved": "https://registry.npmjs.org/chownr/-/chownr-3.0.0.tgz",
+-      "integrity": "sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==",
+-      "license": "BlueOak-1.0.0",
+-      "engines": {
+-        "node": ">=18"
+-      }
+-    },
+     "node_modules/chrome-trace-event": {
+       "version": "1.0.4",
+       "resolved": "https://registry.npmjs.org/chrome-trace-event/-/chrome-trace-event-1.0.4.tgz",
+@@ -7124,9 +7106,9 @@
        }
      },
      "node_modules/cross-spawn": {
@@ -58,7 +93,7 @@ index 8dc300b..0a25f3f 100644
        "license": "MIT",
        "dependencies": {
          "path-key": "^3.1.0",
-@@ -7786,9 +7789,9 @@
+@@ -7786,9 +7768,9 @@
        }
      },
      "node_modules/encoding-japanese": {
@@ -71,7 +106,7 @@ index 8dc300b..0a25f3f 100644
        "license": "MIT",
        "optional": true,
        "engines": {
-@@ -8808,7 +8811,7 @@
+@@ -8808,7 +8790,7 @@
      },
      "node_modules/generate-function": {
        "version": "2.3.1",
@@ -80,7 +115,7 @@ index 8dc300b..0a25f3f 100644
        "integrity": "sha512-eeB5GfMNeevm/GRYq20ShmsaGcmI81kIX2K9XQx5miC8KdHaC6Jm0qQ8ZNeGOi7wYB8OsdxKs+Y2oVuTFuVwKQ==",
        "license": "MIT",
        "dependencies": {
-@@ -9574,7 +9577,7 @@
+@@ -9574,7 +9556,7 @@
      },
      "node_modules/is-property": {
        "version": "1.0.2",
@@ -89,7 +124,7 @@ index 8dc300b..0a25f3f 100644
        "integrity": "sha512-Ks/IoX00TtClbGQr4TWXemAnktAQvYB7HzcCxDGqEZU6oCmb2INHuOoKxbtR+HFkmYWBKv/dOZtGRiAjDhj92g==",
        "license": "MIT"
      },
-@@ -10686,23 +10689,29 @@
+@@ -10686,23 +10668,29 @@
        }
      },
      "node_modules/libbase64": {
@@ -129,7 +164,7 @@ index 8dc300b..0a25f3f 100644
        }
      },
      "node_modules/libphonenumber-js": {
-@@ -10712,11 +10721,14 @@
+@@ -10712,11 +10700,14 @@
        "license": "MIT"
      },
      "node_modules/libqp": {
@@ -148,7 +183,7 @@ index 8dc300b..0a25f3f 100644
      },
      "node_modules/lilconfig": {
        "version": "3.1.3",
-@@ -10739,9 +10751,9 @@
+@@ -10739,9 +10730,9 @@
        "license": "MIT"
      },
      "node_modules/linkify-it": {
@@ -161,7 +196,7 @@ index 8dc300b..0a25f3f 100644
        "funding": [
          {
            "type": "github",
-@@ -10755,7 +10767,7 @@
+@@ -10755,7 +10746,7 @@
        "license": "MIT",
        "optional": true,
        "dependencies": {
@@ -170,7 +205,7 @@ index 8dc300b..0a25f3f 100644
        }
      },
      "node_modules/liquidjs": {
-@@ -10926,7 +10938,7 @@
+@@ -10926,7 +10917,7 @@
      },
      "node_modules/long": {
        "version": "5.3.2",
@@ -179,7 +214,7 @@ index 8dc300b..0a25f3f 100644
        "integrity": "sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==",
        "license": "Apache-2.0"
      },
-@@ -10942,7 +10954,7 @@
+@@ -10942,7 +10933,7 @@
      },
      "node_modules/lru.min": {
        "version": "1.1.5",
@@ -188,7 +223,7 @@ index 8dc300b..0a25f3f 100644
        "integrity": "sha512-5J9ysMYUpYIg9RF2vJpy9SinEmSviFSe0GyPpCQ4L5QSkLAgeLXlTAOu2ZwWUU5m+0SBl6gUU1R1ZQB3aKypfA==",
        "license": "MIT",
        "engines": {
-@@ -10975,32 +10987,24 @@
+@@ -10975,32 +10966,24 @@
        }
      },
      "node_modules/mailparser": {
@@ -231,7 +266,26 @@ index 8dc300b..0a25f3f 100644
        }
      },
      "node_modules/make-dir": {
-@@ -12295,7 +12299,7 @@
+@@ -11195,18 +11178,6 @@
+         "node": ">=16 || 14 >=14.17"
+       }
+     },
+-    "node_modules/minizlib": {
+-      "version": "3.1.0",
+-      "resolved": "https://registry.npmjs.org/minizlib/-/minizlib-3.1.0.tgz",
+-      "integrity": "sha512-KZxYo1BUkWD2TVFLr0MQoM8vUUigWD3LlD83a/75BqC+4qE0Hb1Vo5v1FgcfaNXvfXzr+5EhQ6ing/CaBijTlw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "minipass": "^7.1.2"
+-      },
+-      "engines": {
+-        "node": ">= 18"
+-      }
+-    },
+     "node_modules/mjml": {
+       "version": "5.4.1",
+       "resolved": "https://registry.npmjs.org/mjml/-/mjml-5.4.1.tgz",
+@@ -12295,7 +12266,7 @@
      },
      "node_modules/named-placeholders": {
        "version": "1.1.6",
@@ -240,7 +294,7 @@ index 8dc300b..0a25f3f 100644
        "integrity": "sha512-Tz09sEL2EEuv5fFowm419c1+a/jSMiBjI9gHxVLrVdbUkkNUUfjsVYs9pVZu5oCon/kmRh9TfLEObFtkVxmY0w==",
        "license": "MIT",
        "dependencies": {
-@@ -12501,9 +12505,9 @@
+@@ -12501,9 +12472,9 @@
        }
      },
      "node_modules/nodemailer": {
@@ -253,7 +307,7 @@ index 8dc300b..0a25f3f 100644
        "license": "MIT-0",
        "engines": {
          "node": ">=20.0.0"
-@@ -13553,17 +13557,17 @@
+@@ -13553,17 +13524,17 @@
        }
      },
      "node_modules/preview-email": {
@@ -276,7 +330,7 @@ index 8dc300b..0a25f3f 100644
          "open": "10",
          "p-event": "6.0.1",
          "p-wait-for": "5.0.2",
-@@ -13573,16 +13577,6 @@
+@@ -13573,16 +13544,6 @@
          "node": ">=18.12.0"
        }
      },
@@ -293,7 +347,7 @@ index 8dc300b..0a25f3f 100644
      "node_modules/proc-log": {
        "version": "6.1.0",
        "resolved": "https://registry.npmjs.org/proc-log/-/proc-log-6.1.0.tgz",
-@@ -14508,7 +14502,7 @@
+@@ -14508,7 +14469,7 @@
      },
      "node_modules/sql-escaper": {
        "version": "1.5.1",
@@ -302,7 +356,47 @@ index 8dc300b..0a25f3f 100644
        "integrity": "sha512-4toX5E1fQbBrpfXidaHnF0669nkAdETeIPTs2SUjxxD7RRIs9ICG4gtpmfc68JCEKehsdwLFqBu9VlQqZ1P1gg==",
        "license": "MIT",
        "engines": {
-@@ -15939,9 +15933,9 @@
+@@ -14941,19 +14902,12 @@
+       }
+     },
+     "node_modules/tar": {
+-      "version": "7.5.22",
+-      "resolved": "https://registry.npmjs.org/tar/-/tar-7.5.22.tgz",
+-      "integrity": "sha512-MFO/QzvtAOmJbkhOaCTvbGcFN9L9b+JunIsDwaKljSOdcLMea3NJ1k9Usz/rjdfSXTq4dfzfeS7W4p4YOAAHeA==",
++      "version": "8.0.5",
++      "resolved": "https://registry.npmjs.org/tar/-/tar-8.0.5.tgz",
++      "integrity": "sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==",
+       "license": "BlueOak-1.0.0",
+-      "dependencies": {
+-        "@isaacs/fs-minipass": "^4.0.0",
+-        "chownr": "^3.0.0",
+-        "minipass": "^7.1.2",
+-        "minizlib": "^3.1.0",
+-        "yallist": "^5.0.0"
+-      },
+       "engines": {
+-        "node": ">=18"
++        "node": ">=22"
+       }
+     },
+     "node_modules/tar-fs": {
+@@ -14990,15 +14944,6 @@
+         "node": ">=6"
+       }
+     },
+-    "node_modules/tar/node_modules/yallist": {
+-      "version": "5.0.0",
+-      "resolved": "https://registry.npmjs.org/yallist/-/yallist-5.0.0.tgz",
+-      "integrity": "sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==",
+-      "license": "BlueOak-1.0.0",
+-      "engines": {
+-        "node": ">=18"
+-      }
+-    },
+     "node_modules/terser": {
+       "version": "5.49.0",
+       "resolved": "https://registry.npmjs.org/terser/-/terser-5.49.0.tgz",
+@@ -15939,9 +15884,9 @@
        }
      },
      "node_modules/uc.micro": {
@@ -316,7 +410,7 @@ index 8dc300b..0a25f3f 100644
        "optional": true
      },
 diff --git a/package.json b/package.json
-index 93b2ce2..99a3e0e 100644
+index 93b2ce2..d9d75f7 100644
 --- a/package.json
 +++ b/package.json
 @@ -69,7 +69,7 @@
@@ -328,7 +422,7 @@ index 93b2ce2..99a3e0e 100644
      "openid-client": "^6.8.4",
      "otplib": "^12.0.1",
      "passport": "^0.7.0",
-@@ -127,5 +127,10 @@
+@@ -127,5 +127,11 @@
      ],
      "coverageDirectory": "../coverage",
      "testEnvironment": "node"
@@ -336,7 +430,8 @@ index 93b2ce2..99a3e0e 100644
 +  "overrides": {
 +    "mailparser": "3.15.1",
 +    "preview-email": "3.4.2",
-+    "cross-spawn@^7": "7.1.0"
++    "cross-spawn@^7": "7.1.0",
++    "tar": "8.0.5"
    }
  }
 diff --git a/src/app.module.ts b/src/app.module.ts
@@ -510,43 +605,50 @@ index dce4ccb..2999b95 100644
  }
  
 diff --git a/src/modules/device-group/device-group.controller.ts b/src/modules/device-group/device-group.controller.ts
-index ec1a11c..73356be 100644
+index ec1a11c..6a8d4f3 100644
 --- a/src/modules/device-group/device-group.controller.ts
 +++ b/src/modules/device-group/device-group.controller.ts
-@@ -358,7 +358,7 @@ export class DeviceGroupController {
+@@ -357,8 +357,8 @@ export class DeviceGroupController {
+   @RequirePermission('devices.delete')
    @ConsoleAuditAction('device.delete', {
      afterState: (request) => ({
-       protocolBan: request.query?.protocolBan !== 'false',
+-      protocolBan: request.query?.protocolBan !== 'false',
 -      releaseId: request.query?.releaseId !== 'false',
++      protocolBan: !process.env.SINDORA_OSS_IDENTITIES && request.query?.protocolBan !== 'false',
 +      releaseId: !process.env.SINDORA_OSS_IDENTITIES && request.query?.releaseId !== 'false',
      }),
    })
    @HttpCode(HttpStatus.OK)
-@@ -378,7 +378,7 @@ export class DeviceGroupController {
+@@ -377,8 +377,8 @@ export class DeviceGroupController {
+       normalizeDeviceUuid(guid),
        userId,
        {
-         protocolBan: protocolBan !== 'false',
+-        protocolBan: protocolBan !== 'false',
 -        releaseId: releaseId !== 'false',
++        protocolBan: !process.env.SINDORA_OSS_IDENTITIES && protocolBan !== 'false',
 +        releaseId: !process.env.SINDORA_OSS_IDENTITIES && releaseId !== 'false',
        },
      );
    }
 diff --git a/src/modules/heartbeat/heartbeat.controller.ts b/src/modules/heartbeat/heartbeat.controller.ts
-index 8a144e3..829aa91 100644
+index 8a144e3..7e9ade0 100644
 --- a/src/modules/heartbeat/heartbeat.controller.ts
 +++ b/src/modules/heartbeat/heartbeat.controller.ts
-@@ -1,3 +1,4 @@
+@@ -1,4 +1,5 @@
+-import { Controller, Post, Body } from '@nestjs/common';
 +import { requireNativePeer } from '../../database/oss-registry';
- import { Controller, Post, Body } from '@nestjs/common';
++import { Controller, Post, Body, HttpCode } from '@nestjs/common';
  import { Throttle } from '@nestjs/throttler';
  import { HeartbeatService } from './heartbeat.service';
-@@ -34,9 +35,10 @@ export class HeartbeatController {
+ import { HeartbeatDto } from './dto/heartbeat.dto';
+@@ -34,9 +35,11 @@ export class HeartbeatController {
     * @throws UnauthorizedException device token is invalid or expired
     */
    @Public()
 -  @Throttle({ default: { limit: 10, ttl: 60000 } })
 +  @Throttle({ default: { limit: 30, ttl: 60000 } })
    @Post()
++  @HttpCode(200)
    receiveHeartbeat(@Body() HeartbeatDto: HeartbeatDto) {
 +    requireNativePeer(HeartbeatDto.id, HeartbeatDto.uuid);
      return this.HeartbeatService.handleHeartbeat(HeartbeatDto);
@@ -571,27 +673,62 @@ index 2310024..0faa8b5 100644
      try {
        const config = await this.runtime();
        if (!config.url)
+diff --git a/src/modules/settings/services/general-settings.service.ts b/src/modules/settings/services/general-settings.service.ts
+index 74ff06d..a4e05ce 100644
+--- a/src/modules/settings/services/general-settings.service.ts
++++ b/src/modules/settings/services/general-settings.service.ts
+@@ -99,7 +99,7 @@ export class GeneralSettingsService implements OnModuleInit {
+       watermarkEnabled: this.readWatermarkEnabled(
+         values.get(WATERMARK_ENABLED_KEY),
+       ),
+-      defaultLanguage: values.get(DEFAULT_LANGUAGE_KEY) ?? DEFAULT_LANGUAGE,
++      defaultLanguage: values.get(DEFAULT_LANGUAGE_KEY) ?? (process.env.SINDORA_OSS_IDENTITIES ? 'fr-FR' : DEFAULT_LANGUAGE),
+       jwtExpiryDays: this.readJwtExpiryDays(values.get(JWT_EXPIRY_DAYS_KEY)),
+       auditRetentionDays: this.readAuditRetentionDays(
+         values.get(AUDIT_RETENTION_DAYS_KEY),
+@@ -111,7 +111,7 @@ export class GeneralSettingsService implements OnModuleInit {
+       },
+       webauthn: {
+         enabled: this.readWebAuthnEnabled(values.get(WEBAUTHN_ENABLED_KEY)),
+-        rpName: values.get(WEBAUTHN_RP_NAME_KEY) ?? DEFAULT_RP_NAME,
++        rpName: values.get(WEBAUTHN_RP_NAME_KEY) ?? (process.env.SINDORA_OSS_IDENTITIES ? 'Console Sindora' : DEFAULT_RP_NAME),
+       },
+     };
+   }
+@@ -171,7 +171,7 @@ export class GeneralSettingsService implements OnModuleInit {
+     ]);
+     return {
+       enabled: this.readWebAuthnEnabled(values.get(WEBAUTHN_ENABLED_KEY)),
+-      rpName: values.get(WEBAUTHN_RP_NAME_KEY) ?? DEFAULT_RP_NAME,
++      rpName: values.get(WEBAUTHN_RP_NAME_KEY) ?? (process.env.SINDORA_OSS_IDENTITIES ? 'Console Sindora' : DEFAULT_RP_NAME),
+     };
+   }
+ 
 diff --git a/src/modules/sysinfo/sysinfo.controller.ts b/src/modules/sysinfo/sysinfo.controller.ts
-index f46806d..395b174 100644
+index f46806d..52376ff 100644
 --- a/src/modules/sysinfo/sysinfo.controller.ts
 +++ b/src/modules/sysinfo/sysinfo.controller.ts
-@@ -1,3 +1,4 @@
+@@ -1,4 +1,5 @@
+-import { Controller, Post, Body, Header } from '@nestjs/common';
 +import { acceptsNativePeer } from '../../database/oss-registry';
- import { Controller, Post, Body, Header } from '@nestjs/common';
++import { Controller, Post, Body, Header, HttpCode } from '@nestjs/common';
  import { Throttle } from '@nestjs/throttler';
  import { SysinfoService } from './sysinfo.service';
-@@ -31,11 +32,17 @@ export class SysinfoController {
+ import { SysinfoDto } from './dto/sysinfo.dto';
+@@ -31,11 +32,19 @@ export class SysinfoController {
     * @param sysinfoDto system info data transfer object containing device ID, token, and detailed system information
     * @returns returns SYSINFO_UPDATED on success, or ID_NOT_FOUND if the device is not registered in the peers table
     */
 +  @Public()
 +  @Post('sysinfo_ver')
++  @HttpCode(200)
 +  @Header('Content-Type', 'text/plain')
 +  version() { return '1'; }
 +
    @Public()
    @Throttle({ default: { limit: 5, ttl: 60000 } })
    @Post('sysinfo')
++  @HttpCode(200)
    @Header('Content-Type', 'text/plain')
    async submitSysInfo(@Body() sysinfoDto: SysinfoDto): Promise<string> {
 +    if (!acceptsNativePeer(sysinfoDto.id, sysinfoDto.uuid)) return 'ID_NOT_FOUND';

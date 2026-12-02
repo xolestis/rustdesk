@@ -199,9 +199,18 @@ index 0000000..0a2f6ba
 +  throw new Error('Browser remote-control worker found in the native-only build');
 +writeServiceWorkerIdentity(dist, buildIdentity(root));
 diff --git a/src/app.tsx b/src/app.tsx
-index 6fa83d6..4e1b166 100644
+index 6fa83d6..52f745a 100644
 --- a/src/app.tsx
 +++ b/src/app.tsx
+@@ -24,7 +24,7 @@ import defaultSettings from '../config/defaultSettings';
+ import AuthSync from './components/AuthSync';
+ import { errorConfig } from './requestErrorConfig';
+ 
+-const isDev = process.env.NODE_ENV === 'development' || process.env.CI;
++const isDev = process.env.NODE_ENV === 'development';
+ const loginPath = '/user/login';
+ const LOCALE_STORAGE_KEY = 'umi_locale';
+ 
 @@ -160,7 +160,6 @@ export const layout: RunTimeLayoutConfig = ({
      actionsRender: () => [
        <ThemeToggle key="ThemeToggle" />,
@@ -210,6 +219,46 @@ index 6fa83d6..4e1b166 100644
      ],
      avatarProps: {
        src: initialState?.currentUser?.avatar,
+diff --git a/src/components/DeviceSelectTable/columns.tsx b/src/components/DeviceSelectTable/columns.tsx
+index 61737b6..ea7240a 100644
+--- a/src/components/DeviceSelectTable/columns.tsx
++++ b/src/components/DeviceSelectTable/columns.tsx
+@@ -219,7 +219,7 @@ export const getDeviceColumns = (options?: {
+ 
+         return (
+           <span>
+-            <Tooltip title={onlineTooltip}>
++            <Tooltip title={'API Databk · ' + onlineTooltip}>
+               <span>
+                 <Badge status={record.is_online ? 'success' : 'error'} />
+               </span>
+@@ -360,7 +360,7 @@ export const getDeviceColumns = (options?: {
+       title: (
+         <FormattedMessage
+           id="pages.devices.onlineStatus"
+-          defaultMessage="Online Status"
++          defaultMessage="Presence via HTTP API"
+         />
+       ),
+       dataIndex: 'is_online',
+@@ -382,6 +382,17 @@ export const getDeviceColumns = (options?: {
+       },
+       hideInTable: true,
+     },
++    {
++      title: 'Présence HBBS',
++      dataIndex: 'oss_presence',
++      hideInSearch: true,
++      width: 114,
++      render: (_, record) =>
++        record.presence?.registered
++          ? <Badge status={record.presence.online ? 'success' : 'error'}
++              text={record.presence.online ? 'En ligne' : 'Hors ligne'} />
++          : <Badge status="default" text="Non mesurée" />,
++    },
+     {
+       title: <FormattedMessage id="pages.devices.os" defaultMessage="OS" />,
+       dataIndex: 'os',
 diff --git a/src/components/Footer/index.tsx b/src/components/Footer/index.tsx
 index a15ccf1..e6bca7d 100644
 --- a/src/components/Footer/index.tsx
@@ -320,3 +369,31 @@ index b76e404..b46687e 100644
  /** Handle third party requests */
  workbox.routing.registerRoute(
    /^https:\/\/gw\.alipayobjects\.com\//,
+diff --git a/src/utils/generalSettings.ts b/src/utils/generalSettings.ts
+index 4ffb99d..bca057c 100644
+--- a/src/utils/generalSettings.ts
++++ b/src/utils/generalSettings.ts
+@@ -1,6 +1,6 @@
+ export const DEFAULT_GENERAL_SETTINGS: API.GeneralSettings = {
+   watermarkEnabled: true,
+-  defaultLanguage: 'en-US',
++  defaultLanguage: 'fr-FR',
+   jwtExpiryDays: 30,
+   auditRetentionDays: 0,
+   deviceCloneIsolation: false,
+@@ -10,13 +10,13 @@ export const DEFAULT_GENERAL_SETTINGS: API.GeneralSettings = {
+   },
+   webauthn: {
+     enabled: false,
+-    rpName: 'RustDesk Console',
++    rpName: 'Console Sindora',
+   },
+ };
+ 
+ export const DEFAULT_FRONTEND_SETTINGS: API.FrontendSettings = {
+   watermarkEnabled: true,
+-  defaultLanguage: 'en-US',
++  defaultLanguage: 'fr-FR',
+   webauthnEnabled: false,
+ };
+ 

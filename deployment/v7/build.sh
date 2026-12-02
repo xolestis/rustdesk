@@ -22,7 +22,7 @@ fetch_source backend "$BACKEND_COMMIT" ''
 fetch_source frontend "$FRONTEND_COMMIT" -web
 git -C "$kit" archive "$commit" deployment/v7 deployment/v6/src branding .github/workflows/v7-databk-native.yml | tar -x -C "$work/kit"
 cp "$v7/backend/oss-registry.ts" "$work/backend/src/database/"
-cp "$v7/backend/start-backend.sh" "$work/backend/"
+cp "$v7/backend/start-backend.sh" "$v7/backend/backup.mjs" "$work/backend/"
 cp "$kit/branding/logo.svg" "$work/frontend/public/logo.svg"
 cp "$kit/branding/icon.svg" "$work/frontend/public/sindora-icon.svg"
 cp "$v7/nginx.conf" "$work/frontend/sindora-nginx.conf"

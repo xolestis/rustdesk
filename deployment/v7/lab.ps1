@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Configure','Build','Up','Stop','Status','Key','Password','Logs')]
+    [ValidateSet('Configure','Build','Up','Stop','Status','Key','Password','Logs','CaptureNativeLogs')]
     [string]$Action = 'Up',
     [string]$LabIp = '127.0.0.1',
     [switch]$NoCache
@@ -33,7 +33,7 @@ try {
     if ($Action -eq 'Build') {
         if ($NoCache) { & $gitBash ./build.sh --no-cache } else { & $gitBash ./build.sh }
     } else {
-        $command = @{ Up='up'; Stop='stop'; Status='ps'; Logs='logs' }[$Action]
+        $command = @{ Up='up'; Stop='stop'; Status='ps'; Logs='logs'; CaptureNativeLogs='native-logs' }[$Action]
         & $gitBash ./lab.sh $command
     }
     if ($LASTEXITCODE -ne 0) { throw "Échec de l'action $Action (code $LASTEXITCODE)." }
