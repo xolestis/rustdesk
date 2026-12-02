@@ -147,6 +147,19 @@ index fec9e6e..3775b4f 100644
      ],
    },
    {
+diff --git a/package.json b/package.json
+index 9a89cea..3aea4ef 100644
+--- a/package.json
++++ b/package.json
+@@ -27,7 +27,7 @@
+   "scripts": {
+     "analyze": "cross-env ANALYZE=1 max build",
+     "biome:lint": "npx @biomejs/biome lint",
+-    "build": "max build && node scripts/write-web-client-manifest.cjs && node scripts/write-build-info.mjs",
++    "build": "max build && node scripts/finalize-sindora.cjs && node scripts/write-build-info.mjs",
+     "deploy": "npm run build && npm run gh-pages",
+     "dev": "npm run start:dev",
+     "gh-pages": "gh-pages -d dist",
 diff --git a/public/manifest.json b/public/manifest.json
 index 36ef094..2398641 100644
 --- a/public/manifest.json
@@ -168,6 +181,23 @@ index 36ef094..2398641 100644
    "background_color": "#ffffff",
    "categories": ["productivity", "utilities"],
    "icons": [
+diff --git a/scripts/finalize-sindora.cjs b/scripts/finalize-sindora.cjs
+new file mode 100644
+index 0000000..0a2f6ba
+--- /dev/null
++++ b/scripts/finalize-sindora.cjs
+@@ -0,0 +1,11 @@
++const fs = require('node:fs');
++const path = require('node:path');
++const { buildIdentity } = require('./build-identity.cjs');
++const { writeServiceWorkerIdentity } = require('./write-web-client-manifest.cjs');
++
++const root = path.resolve(__dirname, '..');
++const dist = path.join(root, 'dist');
++if (!fs.existsSync(path.join(dist, 'index.html'))) throw new Error('Missing web build');
++if (fs.readdirSync(dist).some((name) => /-worker(?:\.[a-f0-9]+)?\.js$/.test(name)))
++  throw new Error('Browser remote-control worker found in the native-only build');
++writeServiceWorkerIdentity(dist, buildIdentity(root));
 diff --git a/src/app.tsx b/src/app.tsx
 index 6fa83d6..4e1b166 100644
 --- a/src/app.tsx
@@ -268,3 +298,25 @@ index 5ccb14a..7786020 100644
            subTitle="RustDesk Remote Desktop Management Console"
            initialValues={{ rememberMe }}
            onValuesChange={(values) => {
+diff --git a/src/service-worker.js b/src/service-worker.js
+index b76e404..b46687e 100644
+--- a/src/service-worker.js
++++ b/src/service-worker.js
+@@ -1,6 +1,6 @@
+ /* globals workbox */
+ workbox.core.setCacheNameDetails({
+-  prefix: 'antd-pro',
++  prefix: 'sindora-v7',
+   suffix: 'v5',
+ });
+ // Control all opened tabs ASAP
+@@ -26,9 +26,6 @@ workbox.routing.registerNavigationRoute('/index.html');
+  * https://developers.google.com/web/tools/workbox/reference-docs/latest/workbox.strategies
+  */
+ 
+-/** Handle API requests */
+-workbox.routing.registerRoute(/\/api\//, workbox.strategies.networkFirst());
+-
+ /** Handle third party requests */
+ workbox.routing.registerRoute(
+   /^https:\/\/gw\.alipayobjects\.com\//,

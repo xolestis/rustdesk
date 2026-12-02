@@ -87,12 +87,10 @@ def main():
     assert api('sysinfo',dict(reporter,hostname='Poste LAB',version='1.5.3',os='Windows fixture'))==b'SYSINFO_UPDATED'
     api('heartbeat',dict(reporter,ver=1005003,modified_at=0))
     api('heartbeat',dict(reporter,uuid='YXNkZmdo'),409)
-    company=request('device-groups','POST',{'name':'Société LAB','note':'Société de test'},token=token)
-    group=company.get('data',company)
-    if isinstance(group,dict) and 'guid' in group:
-        request('device-groups/'+group['guid'],'POST',[native['guid']],token=token)
-    else:
-        raise AssertionError('Identifiant du groupe Databk absent')
+    request('device-groups','POST',{'name':'Société LAB','note':'Société de test'},token=token)
+    groups=accessible('device-groups?pageSize=100')['data']
+    group=next(item for item in groups if item['name']=='Société LAB')
+    request('device-groups/'+group['guid'],'POST',[native['guid']],token=token)
     assert eventually(lambda: device() and 'Société LAB' in json.dumps(device(),ensure_ascii=False))
     print('PASS | sysinfo, heartbeat, groupe entreprise et affectation Databk',flush=True)
     def connection(nonce,**data):

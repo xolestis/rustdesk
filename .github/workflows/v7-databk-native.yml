@@ -38,6 +38,30 @@ jobs:
           ./lab.sh up
           ./lab.sh ps
           python3 -u test/integration.py 2>&1 | tee artifacts/integration.txt
+          export V7_CLIENT_FIXTURE="$RUNNER_TEMP/rustdesk-client-1.5.3"
+          mkdir -p "$V7_CLIENT_FIXTURE"
+          curl -fsSL --retry 2 --max-time 100 https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.AppImage -o "$V7_CLIENT_FIXTURE/client.AppImage"
+          printf '%s  %s\n' ff7fff208fed218fc9f895457a36cc2dd31fefbfae0461a27b54f3d391204506 "$V7_CLIENT_FIXTURE/client.AppImage" | sha256sum --check
+          chmod +x "$V7_CLIENT_FIXTURE/client.AppImage"
+          (cd "$V7_CLIENT_FIXTURE" && ./client.AppImage --appimage-extract >/dev/null)
+          "$V7_CLIENT_FIXTURE/squashfs-root/AppRun" --version | tee artifacts/client-version.txt
+          python3 -u test/client.py 2>&1 | tee artifacts/client.txt
+
+      - name: Scanner les images de la console
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          gh release download v0.69.3 --repo aquasecurity/trivy --pattern trivy_0.69.3_Linux-64bit.tar.gz --pattern trivy_0.69.3_checksums.txt --dir "$RUNNER_TEMP"
+          (cd "$RUNNER_TEMP" && grep ' trivy_0.69.3_Linux-64bit.tar.gz$' trivy_0.69.3_checksums.txt | sha256sum --check && tar -xzf trivy_0.69.3_Linux-64bit.tar.gz trivy)
+          tag=$(git rev-parse --short=12 HEAD)
+          for name in backend web collector; do
+            docker image inspect "sindora-v7-$name:$tag" >/dev/null || continue
+            "$RUNNER_TEMP/trivy" image --image-src docker --scanners vuln --format json --output "artifacts/$name-image.json" "sindora-v7-$name:$tag"
+          done
+          "$RUNNER_TEMP/trivy" fs --scanners secret --skip-dirs .lab --skip-dirs artifacts --format json --output artifacts/secrets.json .
+          jq -s '[.[] | .Results[]? | (.Vulnerabilities[]? | select(.Severity=="HIGH" or .Severity=="CRITICAL") | {VulnerabilityID,PkgName,InstalledVersion,FixedVersion}), (.Secrets[]? | {RuleID})]' artifacts/*-image.json artifacts/secrets.json | tee artifacts/security-summary.json
       - name: Publier les images et les preuves
         uses: actions/upload-artifact@v4
         if: always()
