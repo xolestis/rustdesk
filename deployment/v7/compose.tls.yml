@@ -1,0 +1,15 @@
+services:
+  web:
+    secrets: [tls_certificate,tls_key]
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        sed -e 's/listen 8080;/listen 8080 ssl;/' -e 's/listen 8081;/listen 8081 ssl;/' \
+          -e '/^http {/a\    ssl_certificate /run/secrets/tls_certificate;\n    ssl_certificate_key /run/secrets/tls_key;\n    ssl_protocols TLSv1.2 TLSv1.3;' \
+          /etc/nginx/nginx.conf > /tmp/nginx-tls.conf
+        exec nginx -c /tmp/nginx-tls.conf -g 'daemon off;'
+    entrypoint: []
+secrets:
+  tls_certificate: { file: ./.lab/cert.pem }
+  tls_key: { file: ./.lab/tls-key.pem }

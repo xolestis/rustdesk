@@ -24,7 +24,16 @@ Si tu charges l’archive d’images, vérifie son SHA-256 avec Get-FileHash, ut
 | Serveur API | http://192.168.10.161:21120 |
 | Clé | Clé publique LAB V7 |
 
-La sonde NAT utilise 21115/TCP. HBBS utilise 21116/TCP et UDP. HBBR utilise 21117/TCP. Restreindre les ports au réseau de test. Pour tester les passkeys, OIDC ou des comptes soumis à TLS, termin­er TLS avec un proxy LAB et un certificat approuvé sur les mêmes deux ports hôte. Adapter Nginx et V7_WEB_SCHEME à HTTPS. Garder les ports natifs. Le Compose livré démarre en HTTP sur une IP explicitement choisie. Utiliser des secrets et données de test.
+La sonde NAT utilise 21115/TCP. HBBS utilise 21116/TCP et UDP. HBBR utilise 21117/TCP. Limiter ces ports au réseau de test. Pour tester passkeys et fournisseurs d’identité, arrêter le projet et activer TLS avec les mêmes ports.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action Stop
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action Tls -LabIp 192.168.10.161
+Import-Certificate -FilePath '.\deployment\v7\.lab\cert.cer' -CertStoreLocation 'Cert:\CurrentUser\Root'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action Up
+```
+
+Importer le certificat public uniquement sur les postes et dans le magasin de confiance du client de test. Saisir https://192.168.10.161:21120 dans RustDesk et ouvrir https://192.168.10.161:21114 dans le navigateur. Les ports natifs et la clé publique RustDesk sont distincts du certificat TLS. Le certificat expire après 30 jours. Retirer sa confiance après la recette et protéger .lab par les ACL Windows.
 
 1. Configurer deux clients standards sur des postes de test sans compiler. Vérifier les deux ID, la présence HBBS, le heartbeat et les infos système en Équipements.
 2. Créer deux groupes d’équipements, un par entreprise. Affecter par lot. Donner à un technicien un rôle limité à un seul groupe et confirmer l’affichage du seul périmètre. Ajouter alias et tags dans le carnet, notes techniques dans la fiche.

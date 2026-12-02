@@ -29,7 +29,7 @@ services:
       - console_data:/data
       - identities:/input:ro
       - observed:/state:ro
-    networks: [api]
+    networks: [api,egress]
 
   web:
     <<: *unprivileged
@@ -117,4 +117,5 @@ volumes:
 networks:
   api: { internal: true }
   ingress: {}
+  egress: {}
   native: {}

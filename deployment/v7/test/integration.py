@@ -80,19 +80,21 @@ def main():
         items=accessible('devices?pageSize=100')['data']
         return next((entry for entry in items if str(entry.get('id'))==ID),None)
     native=eventually(device)
+    assert any(item['guid']==native['guid'] for item in accessible('devices?unassigned=1')['data'])
     print('PASS | identité HBBS importée dans le parc Databk avant tout heartbeat',flush=True)
     api=lambda path,data,status=200:request(path,'POST',data,url=API,expected=status)
     reporter={'id':ID,'uuid':DEVICE}
     assert api('sysinfo',dict(reporter,id='701116276'))==b'ID_NOT_FOUND'
     assert api('sysinfo',dict(reporter,hostname='Poste LAB',version='1.5.3',os='Windows fixture'))==b'SYSINFO_UPDATED'
     api('heartbeat',dict(reporter,ver=1005003,modified_at=0))
-    api('heartbeat',dict(reporter,uuid='YXNkZmdo'),409)
+    api('heartbeat',dict(reporter,uuid='YXNkZmdo',ver=1005003,modified_at=0),409)
     request('device-groups','POST',{'name':'Société LAB','note':'Société de test'},token=token)
     groups=accessible('device-groups?pageSize=100')['data']
     group=next(item for item in groups if item['name']=='Société LAB')
     request('device-groups/'+group['guid'],'POST',[native['guid']],token=token)
     assert eventually(lambda: device() and 'Société LAB' in json.dumps(device(),ensure_ascii=False))
-    print('PASS | sysinfo, heartbeat, groupe entreprise et affectation Databk',flush=True)
+    assert all(item['guid']!=native['guid'] for item in accessible('devices?unassigned=1')['data'])
+    print('PASS | sysinfo, heartbeat, groupe entreprise, affectation et filtre sans groupe Databk',flush=True)
     def connection(nonce,**data):
         return api('audit/conn',dict(reporter,nonce=str(nonce),conn_id=15,session_id=99,**data))
     assert connection(uuid4(),action='new')==b''
@@ -103,11 +105,27 @@ def main():
     assert api('audit/file',file)==b''
     assert api('audit/file',file)==b''
     assert api('audit/alarm',dict(reporter,nonce=str(uuid4()),conn_id=15,typ=9,info='{}'))==b''
-    assert accessible('audits/conn?pageSize=20')['data']
+    session=next(row for row in accessible('audits/conn?pageSize=20')['data'] if row['deviceId']==ID)
+    assert session['requestedAt'] and session['establishedAt'] and session['closedAt'],session
     items=accessible('audits/file?pageSize=20')['data']
     assert len(items)==1 and 'preuve.txt' in json.dumps(items)
     assert 'private-marker' not in json.dumps(items) and 'privé' not in json.dumps(items,ensure_ascii=False)
     print('PASS | trames HTTP synthétiques de connexion et transfert, 200 vide, dédoublonnage et minimisation',flush=True)
+    with socket.create_connection(('127.0.0.1',21117),timeout=4) as a, socket.create_connection(('127.0.0.1',21117),timeout=4) as b:
+        relay_id = str(uuid4())
+        def relay_register(sock):
+            message=field(18,field(1,ID)+field(2,relay_id))
+            assert len(message)<=63
+            sock.sendall(bytes([len(message)<<2])+message)
+        relay_register(a)
+        time.sleep(.15)
+        relay_register(b)
+        time.sleep(.15)
+        for src,dst in [(a,b),(b,a)]:
+            payload=b'sindora-v7-relay-fixture'
+            src.sendall(payload)
+            assert dst.recv(len(payload),socket.MSG_WAITALL)==payload
+    print('PASS | flux TCP bidirectionnel relayé par le véritable HBBR 1.1.16',flush=True)
     if not os.getenv('V7_NO_TOTP_TEST'):
         setup=request('2fa/setup','POST',{},token=token)
         assert setup['otpauth_url'].startswith('otpauth://totp/')

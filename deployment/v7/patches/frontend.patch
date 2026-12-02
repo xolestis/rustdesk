@@ -198,6 +198,19 @@ index 0000000..0a2f6ba
 +if (fs.readdirSync(dist).some((name) => /-worker(?:\.[a-f0-9]+)?\.js$/.test(name)))
 +  throw new Error('Browser remote-control worker found in the native-only build');
 +writeServiceWorkerIdentity(dist, buildIdentity(root));
+diff --git a/src/access.test.ts b/src/access.test.ts
+index d5c1351..5673395 100644
+--- a/src/access.test.ts
++++ b/src/access.test.ts
+@@ -124,7 +124,5 @@ test('网页远控必须专门授权，文件权限不能独立打开网页连
+   expect(
+     createAccess({ currentUser: { is_admin: true } }).canWebClientConnect,
+   ).toBe(true);
+-  expect(routes.find((route) => route.path === '/web-client')?.access).toBe(
+-    'canWebClientConnect',
+-  );
++  expect(routes.find((route) => route.path === '/web-client')).toBeUndefined();
+ });
 diff --git a/src/app.tsx b/src/app.tsx
 index 6fa83d6..52f745a 100644
 --- a/src/app.tsx
@@ -220,7 +233,7 @@ index 6fa83d6..52f745a 100644
      avatarProps: {
        src: initialState?.currentUser?.avatar,
 diff --git a/src/components/DeviceSelectTable/columns.tsx b/src/components/DeviceSelectTable/columns.tsx
-index 61737b6..ea7240a 100644
+index 61737b6..7dd964c 100644
 --- a/src/components/DeviceSelectTable/columns.tsx
 +++ b/src/components/DeviceSelectTable/columns.tsx
 @@ -219,7 +219,7 @@ export const getDeviceColumns = (options?: {
@@ -232,7 +245,21 @@ index 61737b6..ea7240a 100644
                <span>
                  <Badge status={record.is_online ? 'success' : 'error'} />
                </span>
-@@ -360,7 +360,7 @@ export const getDeviceColumns = (options?: {
+@@ -306,6 +306,13 @@ export const getDeviceColumns = (options?: {
+         return hostname || username || '-';
+       },
+     },
++    {
++      title: 'Affectation',
++      dataIndex: 'unassigned',
++      hideInTable: true,
++      valueType: 'select',
++      valueEnum: { '1': { text: 'Sans groupe' } },
++    },
+     {
+       title: (
+         <FormattedMessage
+@@ -360,7 +367,7 @@ export const getDeviceColumns = (options?: {
        title: (
          <FormattedMessage
            id="pages.devices.onlineStatus"
@@ -241,7 +268,7 @@ index 61737b6..ea7240a 100644
          />
        ),
        dataIndex: 'is_online',
-@@ -382,6 +382,17 @@ export const getDeviceColumns = (options?: {
+@@ -382,6 +389,17 @@ export const getDeviceColumns = (options?: {
        },
        hideInTable: true,
      },
@@ -284,6 +311,36 @@ index f4ff0e2..b60af58 100644
    const label = intl.formatMessage({
      id:
        mode === 'camera' ? 'pages.devices.connectViewCamera' : 'webClient.open',
+diff --git a/src/locales/en-US/pages/dashboard.ts b/src/locales/en-US/pages/dashboard.ts
+index 75f100d..e925e36 100644
+--- a/src/locales/en-US/pages/dashboard.ts
++++ b/src/locales/en-US/pages/dashboard.ts
+@@ -6,8 +6,8 @@ export default {
+   'pages.dashboard.onlineDevices': 'Online',
+   'pages.dashboard.offlineDevices': 'Offline',
+   'pages.dashboard.todayConnections': 'Today Connections',
+-  'pages.dashboard.successCount': 'Success',
+-  'pages.dashboard.failureCount': 'Failed',
++  'pages.dashboard.successCount': 'Authorized and closed (reported)',
++  'pages.dashboard.failureCount': 'No authorization reported',
+   'pages.dashboard.todayTransfers': 'Today Transfers',
+   'pages.dashboard.uploadCount': 'Upload',
+   'pages.dashboard.downloadCount': 'Download',
+diff --git a/src/locales/fr-FR/pages/dashboard.ts b/src/locales/fr-FR/pages/dashboard.ts
+index ffec0c6..2c4ed95 100644
+--- a/src/locales/fr-FR/pages/dashboard.ts
++++ b/src/locales/fr-FR/pages/dashboard.ts
+@@ -6,8 +6,8 @@ export default {
+   'pages.dashboard.onlineDevices': 'En ligne',
+   'pages.dashboard.offlineDevices': 'Hors ligne',
+   'pages.dashboard.todayConnections': 'Connexions',
+-  'pages.dashboard.successCount': 'Succès',
+-  'pages.dashboard.failureCount': 'Échec',
++  'pages.dashboard.successCount': 'Autorisées et closes (déclarées)',
++  'pages.dashboard.failureCount': 'Sans autorisation déclarée',
+   'pages.dashboard.todayTransfers': 'Transferts',
+   'pages.dashboard.uploadCount': 'Envoi',
+   'pages.dashboard.downloadCount': 'Téléchargement',
 diff --git a/src/manifest.json b/src/manifest.json
 index b82f8b7..a568389 100644
 --- a/src/manifest.json
@@ -334,6 +391,48 @@ index 85afc61..5807bdb 100644
        <ProTable<API.FileAuditItem, FileAuditSearchParams>
          headerTitle={
            <FormattedMessage
+diff --git a/src/pages/dashboard/DashboardContent.tsx b/src/pages/dashboard/DashboardContent.tsx
+index e89e7b6..387d081 100644
+--- a/src/pages/dashboard/DashboardContent.tsx
++++ b/src/pages/dashboard/DashboardContent.tsx
+@@ -414,7 +414,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                 {
+                   label: intl.formatMessage({
+                     id: 'pages.dashboard.successCount',
+-                    defaultMessage: 'Success',
++                    defaultMessage: 'Authorized and closed (reported)',
+                   }),
+                   value: data?.connections.successCount || 0,
+                   color: '#722ed1',
+@@ -422,7 +422,7 @@ const Dashboard: React.FC<DashboardProps> = ({
+                 {
+                   label: intl.formatMessage({
+                     id: 'pages.dashboard.failureCount',
+-                    defaultMessage: 'Failed',
++                    defaultMessage: 'No authorization reported',
+                   }),
+                   value: data?.connections.failureCount || 0,
+                   color: '#efdbff',
+diff --git a/src/pages/devices/index.tsx b/src/pages/devices/index.tsx
+index 3e1cecc..57ec97c 100644
+--- a/src/pages/devices/index.tsx
++++ b/src/pages/devices/index.tsx
+@@ -326,6 +326,7 @@ const DeviceList: React.FC<DeviceListProps> = ({
+               device_group_name: params.device_group_name_search as
+                 | string
+                 | undefined,
++              unassigned: params.unassigned as string | undefined,
+               device_group_guid: deviceGroupGuid,
+               ...sortParams,
+             });
+@@ -603,6 +604,7 @@ const DeviceList: React.FC<DeviceListProps> = ({
+             user_name: params.user_name,
+             os: params.os,
+             device_group_name: params.device_group_name_search,
++            unassigned: params.unassigned,
+             device_group_guid: deviceGroupGuid,
+             ...sortParams,
+           });
 diff --git a/src/pages/user/login/index.tsx b/src/pages/user/login/index.tsx
 index 5ccb14a..7786020 100644
 --- a/src/pages/user/login/index.tsx
@@ -369,6 +468,26 @@ index b76e404..b46687e 100644
  /** Handle third party requests */
  workbox.routing.registerRoute(
    /^https:\/\/gw\.alipayobjects\.com\//,
+diff --git a/src/services/rustdesk-console/typings.d.ts b/src/services/rustdesk-console/typings.d.ts
+index 4955c5f..bfc343a 100644
+--- a/src/services/rustdesk-console/typings.d.ts
++++ b/src/services/rustdesk-console/typings.d.ts
+@@ -423,6 +423,7 @@ declare namespace API {
+       is_online?: string;
+       user_name?: string;
+       device_group_name?: string;
++      unassigned?: string;
+       device_group_guid?: string;
+       os?: string;
+     };
+@@ -437,6 +438,7 @@ declare namespace API {
+       device_username?: string;
+       os?: string;
+       device_group_name?: string;
++      unassigned?: string;
+       device_group_guid?: string;
+     };
+ 
 diff --git a/src/utils/generalSettings.ts b/src/utils/generalSettings.ts
 index 4ffb99d..bca057c 100644
 --- a/src/utils/generalSettings.ts

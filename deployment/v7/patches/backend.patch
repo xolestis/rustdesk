@@ -630,6 +630,50 @@ index ec1a11c..6a8d4f3 100644
        },
      );
    }
+diff --git a/src/modules/device-group/device-group.service.ts b/src/modules/device-group/device-group.service.ts
+index 5c731bd..61af552 100644
+--- a/src/modules/device-group/device-group.service.ts
++++ b/src/modules/device-group/device-group.service.ts
+@@ -539,6 +539,7 @@ export class DeviceGroupService {
+       device_username?: string;
+       os?: string;
+       device_group_name?: string;
++      unassigned?: string;
+       device_group_guid?: string;
+       group_name?: string;
+       sort_by?: DeviceSortField;
+@@ -562,6 +563,7 @@ export class DeviceGroupService {
+       device_username,
+       os,
+       device_group_name,
++      unassigned,
+       device_group_guid,
+       group_name,
+       sort_by,
+@@ -673,6 +675,8 @@ export class DeviceGroupService {
+       );
+     }
+ 
++    if (unassigned === '1') queryBuilder = queryBuilder.andWhere('peer.deviceGroupGuid IS NULL');
++
+     // Filter by device group name (exact match)
+     if (device_group_name) {
+       queryBuilder = queryBuilder.andWhere('dg.name = :deviceGroupName', {
+diff --git a/src/modules/device-group/dto/device.dto.ts b/src/modules/device-group/dto/device.dto.ts
+index 452b10b..ed55c6f 100644
+--- a/src/modules/device-group/dto/device.dto.ts
++++ b/src/modules/device-group/dto/device.dto.ts
+@@ -40,6 +40,10 @@ export class DeviceQueryDto extends DeviceSortQueryDto {
+   @IsOptional()
+   device_group_name?: string;
+ 
++  @IsString()
++  @IsOptional()
++  unassigned?: string;
++
+   @IsString()
+   @IsOptional()
+   device_group_guid?: string;
 diff --git a/src/modules/heartbeat/heartbeat.controller.ts b/src/modules/heartbeat/heartbeat.controller.ts
 index 8a144e3..7e9ade0 100644
 --- a/src/modules/heartbeat/heartbeat.controller.ts
