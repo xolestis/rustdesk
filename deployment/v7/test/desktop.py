@@ -42,11 +42,12 @@ with tempfile.TemporaryDirectory(prefix='v7-desktop-') as name:
     users=[]
     host=None
     def profile(role,device):
-        username='v7'+role+suffix
+        username='v7'+role+suffix if role=='operator' else None
         home=temp/role
         home.mkdir()
-        root('useradd','--no-create-home','--home-dir',home,username)
-        users.append(username)
+        if username:
+            root('useradd','--no-create-home','--home-dir',home,username)
+            users.append(username)
         data = home/'cfg/rustdesk'
         data.mkdir(parents=True)
         (home/'run').mkdir(mode=0o700)
@@ -58,13 +59,14 @@ with tempfile.TemporaryDirectory(prefix='v7-desktop-') as name:
         if role=='receiver':
             configuration += 'approve-mode = "password"\nverification-method = "use-permanent-password"\n'
         (data/'RustDesk2.toml').write_text(configuration)
-        root('chown','-R',username,home)
+        if username: root('chown','-R',username,home)
         return username,home
 
     def launch(participant, name, args):
         user,home=participant
         with (temp/(name+'.log')).open('wb') as log:
-            return subprocess.Popen(['sudo','-n','-u',user,'env',
+            prefix=['sudo','-n','-u',user] if user else []
+            return subprocess.Popen([*prefix,'env',
                 'HOME='+str(home),'XDG_RUNTIME_DIR='+str(home/'run'),'XDG_CONFIG_HOME='+str(home/'cfg'),
                 'RUST_LOG=info','dbus-run-session','--','xvfb-run','-a','-s','-screen 0 1280x900x24',
                 str(binary),*args],cwd=home,stdout=log,stderr=log,start_new_session=True)
@@ -115,8 +117,9 @@ with tempfile.TemporaryDirectory(prefix='v7-desktop-') as name:
         classes = ('Permission denied','not found','cannot open','Xvfb failed','libGL error','User not known')
         for log in temp.glob('*.log'):
             errors=log.read_text(errors='replace') if log.exists() else ''
-            print('Démarrage '+log.stem+' : '+', '.join(e for e in classes if e.lower() in errors.lower()) if errors else
-                  'Démarrage '+log.stem+' : aucun diagnostic sur la sortie',flush=True)
+            matches=[line.replace(password,'[code LAB effacé]') for line in errors.splitlines()
+                     if any(category.lower() in line.lower() for category in classes)]
+            print('Démarrage '+log.stem+' : '+(' | '.join(matches[:2]) or 'aucun diagnostic système'),flush=True)
         for user in users:
             subprocess.run(['sudo','-n','pkill','-TERM','-u',user],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         root('chown','-R',str(os.getuid())+':'+str(os.getgid()),temp)

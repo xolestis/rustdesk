@@ -13,8 +13,8 @@ La revue a séparé par port les routes clientes et les routes des administrateu
 ## Niveaux de preuve
 
 - Les scripts d’intégration enregistrent un pair synthétique sur le vrai OSS officiel et envoient les trames HTTP de test du contrat. Les entrées d’audits ainsi créées sont des fixtures.
-- Le test AppImage utilise le client Linux officiel 1.5.3 sans compilation. Le test vise l’enregistrement, sysinfo et heartbeat.
-- Les prises en main P2P et relayées entre deux clients Windows, les transferts réels et leur annulation, un rôle technicien sur deux entreprises et Microsoft Authenticator restent les points de recette. Ne pas déduire un résultat de transfert des métadonnées reçues.
+- Le test AppImage utilise le client Linux officiel 1.5.3 sans compilation. Le test vérifie l’enregistrement, sysinfo avec nom de machine et OS, la version 1.5.3 et le heartbeat. Un test graphique séparé tente la mise en relation de deux profils Linux.
+- La qualification Linux Desktop exige une surface X11 et une session D-Bus accessibles à chaque profil. Le test standard d’inventaire et de l’API cible le processus de service. Les prises en main P2P et relayées entre deux clients Windows, les transferts réels et leur annulation, un rôle technicien sur deux entreprises et Microsoft Authenticator restent les points de recette. Ne pas déduire un résultat de transfert des métadonnées reçues.
 - La récupération MFA Databk sans le second facteur, les fournisseurs OIDC/LDAP/SMTP, les passkeys, la synchronisation client des carnets et les stratégies font l’objet de qualifications distinctes.
 
 ## Changelog

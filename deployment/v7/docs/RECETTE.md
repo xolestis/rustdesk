@@ -15,7 +15,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action Key
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File $lab -Action Password
 ```
 
-Si tu charges l’archive d’images, vérifie son SHA-256 avec Get-FileHash, utilise le commit des images, puis docker load -i suivi de l’action Up. Build -NoCache force la reconstruction. L’action Key utilise docker cp. La console s’ouvre sur http://192.168.10.161:21114, compte databk et mot de passe généré par LAB.
+Si tu charges l’archive d’images, vérifie son SHA-256 avec Get-FileHash, utilise le commit des images, puis docker load -i suivi de l’action Up. Build -NoCache force la reconstruction. L’action Key utilise docker cp. Commencer dans un profil de navigateur LAB neuf si une ancienne version utilisait déjà cette origine. La console s’ouvre sur http://192.168.10.161:21114, compte databk et mot de passe généré par LAB.
 
 | Champ RustDesk standard 1.5.3 | Valeur |
 |---|---|

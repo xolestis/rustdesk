@@ -19,7 +19,7 @@ done
 revision=$(git rev-parse HEAD)
 export V7_TAG=${V7_TAG:-${revision:0:12}} OSS_IMAGE
 stack=(docker compose --project-name sindora-v7-lab --env-file .lab/network.env -f compose.yml)
-if grep -Fxq 'V7_WEB_SCHEME=https' .lab/network.env; then
+if grep -Eq '^V7_WEB_SCHEME=https[[:space:]]*$' .lab/network.env; then
   [[ -f .lab/cert.pem && -f .lab/tls-key.pem && ! -L .lab/cert.pem && ! -L .lab/tls-key.pem ]]
   chmod 444 .lab/cert.pem .lab/tls-key.pem
   stack+=(-f compose.tls.yml)

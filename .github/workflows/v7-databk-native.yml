@@ -57,7 +57,7 @@ jobs:
           set -Eeuo pipefail
           trap './lab.sh stop' EXIT
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -sha256 -subj '/CN=Sindora V7 CI' -addext 'subjectAltName=IP:127.0.0.1' -keyout .lab/tls-key.pem -out .lab/cert.pem 2>/dev/null
-          printf '%s\n' V7_WEB_SCHEME=https > .lab/network.env
+          printf '%s\r\n' V7_WEB_SCHEME=https > .lab/network.env
           ./lab.sh up
           curl --retry 5 --retry-connrefused --cacert .lab/cert.pem -fsS https://127.0.0.1:21114/ >/dev/null
           test "$(curl --cacert .lab/cert.pem -fsS -X POST https://127.0.0.1:21120/api/sysinfo_ver)" = 1
