@@ -1,0 +1,47 @@
+name: Sindora V7 Databk Native
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [v7-databk-native]
+    paths: ['deployment/v7/**', 'branding/**', '.github/workflows/v7-databk-native.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v7-databk-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: deployment/v7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - name: Compiler Databk et les images
+        run: |
+          set -o pipefail
+          mkdir -p artifacts
+          ./build.sh 2>&1 | tee artifacts/build.txt
+      - name: Qualifier OSS officiel et Databk
+        run: |
+          set -Eeuo pipefail
+          trap './lab.sh stop' EXIT
+          ./lab.sh up
+          ./lab.sh ps
+          python3 -u test/integration.py 2>&1 | tee artifacts/integration.txt
+      - name: Publier les images et les preuves
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sindora-v7-databk-native-${{ github.sha }}
+          path: deployment/v7/artifacts
+          if-no-files-found: error

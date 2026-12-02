@@ -1,0 +1,600 @@
+diff --git a/package-lock.json b/package-lock.json
+index 8dc300b..0a25f3f 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -31,7 +31,7 @@
+         "handlebars": "^4.7.9",
+         "ldapts": "^8.2.0",
+         "mysql2": "^3.24.4",
+-        "nodemailer": "^10.0.9",
++        "nodemailer": "10.6.2",
+         "openid-client": "^6.8.4",
+         "otplib": "^12.0.1",
+         "passport": "^0.7.0",
+@@ -5843,15 +5843,18 @@
+       "license": "Apache-2.0"
+     },
+     "node_modules/@zone-eu/mailsplit": {
+-      "version": "5.4.16",
+-      "resolved": "https://registry.npmjs.org/@zone-eu/mailsplit/-/mailsplit-5.4.16.tgz",
+-      "integrity": "sha512-zQ9iXvlT3Wi/hazeC1MdI4rQc1UJwJ6IQ6QzSZ5KDxLZZWQSazWLOzImLFluXadKShJ9WJvI1xH+AyVS8b9azg==",
++      "version": "5.4.31",
++      "resolved": "https://registry.npmjs.org/@zone-eu/mailsplit/-/mailsplit-5.4.31.tgz",
++      "integrity": "sha512-P031SeyobwXE/aZf1f/hN9RZm/t8ZSibCUYA7Us6Fory4b1p5HxNEA08YcfTynkPnvJ3nFjMFguwSp30TXc4Tw==",
+       "license": "(MIT OR EUPL-1.1+)",
+       "optional": true,
+       "dependencies": {
+-        "libbase64": "1.3.0",
+-        "libmime": "5.4.3",
+-        "libqp": "2.1.1"
++        "libbase64": "1.4.1",
++        "libmime": "5.6.5",
++        "libqp": "3.0.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
+       }
+     },
+     "node_modules/a-sync-waterfall": {
+@@ -6156,7 +6159,7 @@
+     },
+     "node_modules/aws-ssl-profiles": {
+       "version": "1.1.2",
+-      "resolved": "https://mirrors.huaweicloud.com/repository/npm/aws-ssl-profiles/-/aws-ssl-profiles-1.1.2.tgz",
++      "resolved": "https://registry.npmjs.org/aws-ssl-profiles/-/aws-ssl-profiles-1.1.2.tgz",
+       "integrity": "sha512-NZKeq9AfyQvEeNlN0zSYAaWrmBffJh3IELMZfRpJVWgrpEbtEpnjvzqBPf+mxoI287JohRDoa+/nsfqqiZmF6g==",
+       "license": "MIT",
+       "engines": {
+@@ -7124,9 +7127,9 @@
+       }
+     },
+     "node_modules/cross-spawn": {
+-      "version": "7.0.6",
+-      "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
+-      "integrity": "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==",
++      "version": "7.1.0",
++      "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz",
++      "integrity": "sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==",
+       "license": "MIT",
+       "dependencies": {
+         "path-key": "^3.1.0",
+@@ -7786,9 +7789,9 @@
+       }
+     },
+     "node_modules/encoding-japanese": {
+-      "version": "2.3.0",
+-      "resolved": "https://registry.npmjs.org/encoding-japanese/-/encoding-japanese-2.3.0.tgz",
+-      "integrity": "sha512-eQyh1vzHz13DUkZcJO+0IOAoKXRQwKV5IBffeuYsWZyRLGiSzfzXObCqWvqFXdX0UU8qOk+lBXbkUhMCpdJe4Q==",
++      "version": "2.5.0",
++      "resolved": "https://registry.npmjs.org/encoding-japanese/-/encoding-japanese-2.5.0.tgz",
++      "integrity": "sha512-5TKhaMWTUF777NQ16OrAkJFuEd1uOnEBw8ODeXFTc/Y9csZZQ6/jiIS5r4aFuzfowu9gLGrE51zqI2H0dLwlmg==",
+       "license": "MIT",
+       "optional": true,
+       "engines": {
+@@ -8808,7 +8811,7 @@
+     },
+     "node_modules/generate-function": {
+       "version": "2.3.1",
+-      "resolved": "https://mirrors.huaweicloud.com/repository/npm/generate-function/-/generate-function-2.3.1.tgz",
++      "resolved": "https://registry.npmjs.org/generate-function/-/generate-function-2.3.1.tgz",
+       "integrity": "sha512-eeB5GfMNeevm/GRYq20ShmsaGcmI81kIX2K9XQx5miC8KdHaC6Jm0qQ8ZNeGOi7wYB8OsdxKs+Y2oVuTFuVwKQ==",
+       "license": "MIT",
+       "dependencies": {
+@@ -9574,7 +9577,7 @@
+     },
+     "node_modules/is-property": {
+       "version": "1.0.2",
+-      "resolved": "https://mirrors.huaweicloud.com/repository/npm/is-property/-/is-property-1.0.2.tgz",
++      "resolved": "https://registry.npmjs.org/is-property/-/is-property-1.0.2.tgz",
+       "integrity": "sha512-Ks/IoX00TtClbGQr4TWXemAnktAQvYB7HzcCxDGqEZU6oCmb2INHuOoKxbtR+HFkmYWBKv/dOZtGRiAjDhj92g==",
+       "license": "MIT"
+     },
+@@ -10686,23 +10689,29 @@
+       }
+     },
+     "node_modules/libbase64": {
+-      "version": "1.3.0",
+-      "resolved": "https://registry.npmjs.org/libbase64/-/libbase64-1.3.0.tgz",
+-      "integrity": "sha512-GgOXd0Eo6phYgh0DJtjQ2tO8dc0IVINtZJeARPeiIJqge+HdsWSuaDTe8ztQ7j/cONByDZ3zeB325AHiv5O0dg==",
++      "version": "1.4.1",
++      "resolved": "https://registry.npmjs.org/libbase64/-/libbase64-1.4.1.tgz",
++      "integrity": "sha512-Nyh3H90B3gRtrcxIe56Ayy7635J0jmh6AbxbQgQae8wrSPQMH5wFqJChiMTB13yKG512L3YspbA5DzumhFTITA==",
+       "license": "MIT",
+-      "optional": true
++      "optional": true,
++      "engines": {
++        "node": ">=20.0.0"
++      }
+     },
+     "node_modules/libmime": {
+-      "version": "5.4.3",
+-      "resolved": "https://registry.npmjs.org/libmime/-/libmime-5.4.3.tgz",
+-      "integrity": "sha512-di9BoDabBUMqjeD/wGj+hHpSgdqAph5ui7w6OdY6NpzU6O6VFLQsMOg9tqCjm/zf9OHzAM9EZxSOF7uIb8O8Hw==",
++      "version": "5.6.5",
++      "resolved": "https://registry.npmjs.org/libmime/-/libmime-5.6.5.tgz",
++      "integrity": "sha512-2mbKYlwUP2mWys7kUE0MBHNdOndOe++8TIdmGXtt/hMYWSgbjHkSIXyC4jCpVSc/sAox3GSxWn1dSmyiQimLNA==",
+       "license": "MIT",
+       "optional": true,
+       "dependencies": {
+-        "encoding-japanese": "2.3.0",
++        "encoding-japanese": "2.5.0",
+         "iconv-lite": "0.7.3",
+-        "libbase64": "1.3.0",
+-        "libqp": "2.1.1"
++        "libbase64": "1.4.1",
++        "libqp": "3.0.2"
++      },
++      "engines": {
++        "node": ">=20.0.0"
+       }
+     },
+     "node_modules/libphonenumber-js": {
+@@ -10712,11 +10721,14 @@
+       "license": "MIT"
+     },
+     "node_modules/libqp": {
+-      "version": "2.1.1",
+-      "resolved": "https://registry.npmjs.org/libqp/-/libqp-2.1.1.tgz",
+-      "integrity": "sha512-0Wd+GPz1O134cP62YU2GTOPNA7Qgl09XwCqM5zpBv87ERCXdfDtyKXvV7c9U22yWJh44QZqBocFnXN11K96qow==",
++      "version": "3.0.2",
++      "resolved": "https://registry.npmjs.org/libqp/-/libqp-3.0.2.tgz",
++      "integrity": "sha512-24oL5vCMpFd6lGLbD3vPrmcAEGFScDPX9eARY8TXsRVBSde93xP2iG7+8pg5M56Yiu9Uy14hCVN1E+yj5LMtyQ==",
+       "license": "MIT",
+-      "optional": true
++      "optional": true,
++      "engines": {
++        "node": ">=20.0.0"
++      }
+     },
+     "node_modules/lilconfig": {
+       "version": "3.1.3",
+@@ -10739,9 +10751,9 @@
+       "license": "MIT"
+     },
+     "node_modules/linkify-it": {
+-      "version": "5.0.2",
+-      "resolved": "https://registry.npmjs.org/linkify-it/-/linkify-it-5.0.2.tgz",
+-      "integrity": "sha512-ONTm2jCMAVZjgQa/Fy1kScXsuOoF5NPTsoFBdE1KVIZ2vAh/r9+Bqo+0jINCBYnavTPQZz38QzFTme79ENoN3Q==",
++      "version": "6.1.0",
++      "resolved": "https://registry.npmjs.org/linkify-it/-/linkify-it-6.1.0.tgz",
++      "integrity": "sha512-wJ/TwpSDTLepCrQoYWYIExIKg5Zchex2Nn5yk2mFnB+6PtdkHtyLx742md9csRjjOnGkKIS/RrbY7l8D6gT9Vw==",
+       "funding": [
+         {
+           "type": "github",
+@@ -10755,7 +10767,7 @@
+       "license": "MIT",
+       "optional": true,
+       "dependencies": {
+-        "uc.micro": "^2.0.0"
++        "uc.micro": "^3.0.0"
+       }
+     },
+     "node_modules/liquidjs": {
+@@ -10926,7 +10938,7 @@
+     },
+     "node_modules/long": {
+       "version": "5.3.2",
+-      "resolved": "https://mirrors.huaweicloud.com/repository/npm/long/-/long-5.3.2.tgz",
++      "resolved": "https://registry.npmjs.org/long/-/long-5.3.2.tgz",
+       "integrity": "sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==",
+       "license": "Apache-2.0"
+     },
+@@ -10942,7 +10954,7 @@
+     },
+     "node_modules/lru.min": {
+       "version": "1.1.5",
+-      "resolved": "https://mirrors.huaweicloud.com/repository/npm/lru.min/-/lru.min-1.1.5.tgz",
++      "resolved": "https://registry.npmjs.org/lru.min/-/lru.min-1.1.5.tgz",
+       "integrity": "sha512-5J9ysMYUpYIg9RF2vJpy9SinEmSviFSe0GyPpCQ4L5QSkLAgeLXlTAOu2ZwWUU5m+0SBl6gUU1R1ZQB3aKypfA==",
+       "license": "MIT",
+       "engines": {
+@@ -10975,32 +10987,24 @@
+       }
+     },
+     "node_modules/mailparser": {
+-      "version": "3.9.20",
+-      "resolved": "https://registry.npmjs.org/mailparser/-/mailparser-3.9.20.tgz",
+-      "integrity": "sha512-PZ9RD6B7SkmyQ9rj8JvYNS18rL6pWoNkSw9KGVuJQrrdouFxFIB05ugnR3ubInlnjLXV3KHXhGyz8MlTz1VGzw==",
++      "version": "3.15.1",
++      "resolved": "https://registry.npmjs.org/mailparser/-/mailparser-3.15.1.tgz",
++      "integrity": "sha512-88WQ6MfDw9HNEs3LylYFGf7IrKulLt5ErmLxybwrnGIoK+ZUhUDbfNCzkVcMXpfdyrTcvB9S+APC4IyzlqGPEQ==",
+       "license": "MIT",
+       "optional": true,
+       "dependencies": {
+-        "@zone-eu/mailsplit": "5.4.16",
+-        "encoding-japanese": "2.3.0",
++        "@zone-eu/mailsplit": "5.4.31",
+         "he": "1.2.0",
+         "html-to-text": "10.0.1",
+-        "iconv-lite": "0.7.3",
+-        "libmime": "5.4.3",
+-        "linkify-it": "5.0.2",
+-        "nodemailer": "9.1.1",
++        "htmlparser2": "10.1.0",
++        "libmime": "5.6.5",
++        "linkify-it": "6.1.0",
++        "nodemailer": "10.6.2",
+         "punycode.js": "2.3.1",
+         "tlds": "1.261.0"
+-      }
+-    },
+-    "node_modules/mailparser/node_modules/nodemailer": {
+-      "version": "9.1.1",
+-      "resolved": "https://registry.npmjs.org/nodemailer/-/nodemailer-9.1.1.tgz",
+-      "integrity": "sha512-izw9mVKFix6YSnC9eLgV6g1opl9DUlRio9ZNcq+Wu9Ujn2UwF+8Nl0B8nz22kEC+CTZCvinkxwJ0DeFbb6NwcQ==",
+-      "license": "MIT-0",
+-      "optional": true,
++      },
+       "engines": {
+-        "node": ">=6.0.0"
++        "node": ">=20.0.0"
+       }
+     },
+     "node_modules/make-dir": {
+@@ -12295,7 +12299,7 @@
+     },
+     "node_modules/named-placeholders": {
+       "version": "1.1.6",
+-      "resolved": "https://mirrors.huaweicloud.com/repository/npm/named-placeholders/-/named-placeholders-1.1.6.tgz",
++      "resolved": "https://registry.npmjs.org/named-placeholders/-/named-placeholders-1.1.6.tgz",
+       "integrity": "sha512-Tz09sEL2EEuv5fFowm419c1+a/jSMiBjI9gHxVLrVdbUkkNUUfjsVYs9pVZu5oCon/kmRh9TfLEObFtkVxmY0w==",
+       "license": "MIT",
+       "dependencies": {
+@@ -12501,9 +12505,9 @@
+       }
+     },
+     "node_modules/nodemailer": {
+-      "version": "10.5.0",
+-      "resolved": "https://registry.npmjs.org/nodemailer/-/nodemailer-10.5.0.tgz",
+-      "integrity": "sha512-L/w/HH5MqpzMDuZD7fQdt/+KqymuvrpaApaIjAH2XA3ILePwlcvXCVVvP75xVrXCEt2ggK2marrrHHFB5Qu0kA==",
++      "version": "10.6.2",
++      "resolved": "https://registry.npmjs.org/nodemailer/-/nodemailer-10.6.2.tgz",
++      "integrity": "sha512-YZFYjE+wUnu1/lCmB/maoHrU2S1WEsHX+1+91CBX4YCEuvr+Gh/ZJ0GWlaaUJ0iMfzKwYEBXfOK4YO5QLEbRMw==",
+       "license": "MIT-0",
+       "engines": {
+         "node": ">=20.0.0"
+@@ -13553,17 +13557,17 @@
+       }
+     },
+     "node_modules/preview-email": {
+-      "version": "3.4.1",
+-      "resolved": "https://registry.npmjs.org/preview-email/-/preview-email-3.4.1.tgz",
+-      "integrity": "sha512-QBatmgqiYckEfJ6pfp9y5Qw70A4M8+64JdSHOUdle8xojL0p2ZNCNkoWyoGz/TGmadNvur00Ql1KF5Ng66VVKQ==",
++      "version": "3.4.2",
++      "resolved": "https://registry.npmjs.org/preview-email/-/preview-email-3.4.2.tgz",
++      "integrity": "sha512-HnRcXkv3QeDWdKuBN1n9eBlBaBFk4P5Sr+N/WcSUspGI3xydgHGmeqc6WDTKpm9OJFV3BWttPjRL7VF0XvIhQQ==",
+       "license": "MIT",
+       "optional": true,
+       "dependencies": {
+         "ci-info": "^4.4.0",
+         "display-notification": "^3.0.0",
+         "get-port": "7.2.0",
+-        "mailparser": "3.9.20",
+-        "nodemailer": "^9.1.1",
++        "mailparser": "3.14.2",
++        "nodemailer": "^10.3.1",
+         "open": "10",
+         "p-event": "6.0.1",
+         "p-wait-for": "5.0.2",
+@@ -13573,16 +13577,6 @@
+         "node": ">=18.12.0"
+       }
+     },
+-    "node_modules/preview-email/node_modules/nodemailer": {
+-      "version": "9.1.1",
+-      "resolved": "https://registry.npmjs.org/nodemailer/-/nodemailer-9.1.1.tgz",
+-      "integrity": "sha512-izw9mVKFix6YSnC9eLgV6g1opl9DUlRio9ZNcq+Wu9Ujn2UwF+8Nl0B8nz22kEC+CTZCvinkxwJ0DeFbb6NwcQ==",
+-      "license": "MIT-0",
+-      "optional": true,
+-      "engines": {
+-        "node": ">=6.0.0"
+-      }
+-    },
+     "node_modules/proc-log": {
+       "version": "6.1.0",
+       "resolved": "https://registry.npmjs.org/proc-log/-/proc-log-6.1.0.tgz",
+@@ -14508,7 +14502,7 @@
+     },
+     "node_modules/sql-escaper": {
+       "version": "1.5.1",
+-      "resolved": "https://mirrors.huaweicloud.com/repository/npm/sql-escaper/-/sql-escaper-1.5.1.tgz",
++      "resolved": "https://registry.npmjs.org/sql-escaper/-/sql-escaper-1.5.1.tgz",
+       "integrity": "sha512-4toX5E1fQbBrpfXidaHnF0669nkAdETeIPTs2SUjxxD7RRIs9ICG4gtpmfc68JCEKehsdwLFqBu9VlQqZ1P1gg==",
+       "license": "MIT",
+       "engines": {
+@@ -15939,9 +15933,9 @@
+       }
+     },
+     "node_modules/uc.micro": {
+-      "version": "2.1.0",
+-      "resolved": "https://registry.npmjs.org/uc.micro/-/uc.micro-2.1.0.tgz",
+-      "integrity": "sha512-ARDJmphmdvUk6Glw7y9DQ2bFkKBHwQHLi2lsaH6PPmz/Ka9sFOBsBluozhDltWmnv9u/cF6Rt87znRTPV+yp/A==",
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/uc.micro/-/uc.micro-3.0.0.tgz",
++      "integrity": "sha512-U3PppEkleoTnIfi8BozMx3yju3qc/L6SwqWo2Sw+54PX+PX0q9I+r1Um5HCmqD7n9VDX5/v3vQH/AjA6deDdtw==",
+       "license": "MIT",
+       "optional": true
+     },
+diff --git a/package.json b/package.json
+index 93b2ce2..99a3e0e 100644
+--- a/package.json
++++ b/package.json
+@@ -69,7 +69,7 @@
+     "handlebars": "^4.7.9",
+     "ldapts": "^8.2.0",
+     "mysql2": "^3.24.4",
+-    "nodemailer": "^10.0.9",
++    "nodemailer": "10.6.2",
+     "openid-client": "^6.8.4",
+     "otplib": "^12.0.1",
+     "passport": "^0.7.0",
+@@ -127,5 +127,10 @@
+     ],
+     "coverageDirectory": "../coverage",
+     "testEnvironment": "node"
++  },
++  "overrides": {
++    "mailparser": "3.15.1",
++    "preview-email": "3.4.2",
++    "cross-spawn@^7": "7.1.0"
+   }
+ }
+diff --git a/src/app.module.ts b/src/app.module.ts
+index e064a5c..e1c39d2 100644
+--- a/src/app.module.ts
++++ b/src/app.module.ts
+@@ -1,3 +1,4 @@
++import { OssInventory } from './database/oss-registry';
+ import { Module } from '@nestjs/common';
+ import { ServerManagementModule } from './modules/server-management/server-management.module';
+ import { TypeOrmModule } from '@nestjs/typeorm';
+@@ -22,14 +23,10 @@ import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
+ import { SettingsModule } from './modules/settings/settings.module';
+ import { LdapModule } from './modules/ldap/ldap.module';
+ import { StrategyModule } from './modules/strategy/strategy.module';
+-import { SystemUpdateModule } from './modules/system-update/system-update.module';
+-import { UpdateCheckModule } from './modules/update-check/update-check.module';
+-import { CustomClientModule } from './modules/custom-client/custom-client.module';
+ import { UserGroupModule } from './modules/user-group/user-group.module';
+ import { RbacModule } from './modules/rbac/rbac.module';
+ import { RbacGuard } from './modules/rbac/guards/rbac.guard';
+ import { ConsoleAuditInterceptor } from './modules/rbac/interceptors/console-audit.interceptor';
+-import { WebClientModule } from './modules/web-client/web-client.module';
+ import { installSqliteWriteQueue } from './database/sqlite-write-queue';
+ 
+ /**
+@@ -100,15 +97,12 @@ import { installSqliteWriteQueue } from './database/sqlite-write-queue';
+     SettingsModule,
+     LdapModule,
+     StrategyModule,
+-    UpdateCheckModule,
+-    SystemUpdateModule,
+-    CustomClientModule,
+     UserGroupModule,
+     RbacModule,
+     ServerManagementModule,
+-    WebClientModule,
+   ],
+   providers: [
++    OssInventory,
+     {
+       provide: APP_GUARD,
+       useClass: DeviceThrottlerGuard,
+diff --git a/src/application.ts b/src/application.ts
+index 765502c..d1eddce 100644
+--- a/src/application.ts
++++ b/src/application.ts
+@@ -6,10 +6,7 @@ import cookieParser from 'cookie-parser';
+ import type { Request, Response, NextFunction } from 'express';
+ import { businessWritesAllowed } from './updater/maintenance';
+ import { rbacRequestScopeMiddleware } from './modules/rbac/rbac-request-scope.middleware';
+-import {
+-  REQUEST_ID_HEADER,
+-  requestIdMiddleware,
+-} from './common/middleware/request-id.middleware';
++import { requestIdMiddleware } from './common/middleware/request-id.middleware';
+ import { createAppLogger } from './common/logging/create-app-logger';
+ import {
+   isValidLogLevel,
+@@ -76,12 +73,30 @@ export async function bootstrap() {
+   // Set global route prefix
+   app.setGlobalPrefix('api');
+ 
+-  // Enable CORS
+-  app.enableCors({
+-    origin: true,
+-    credentials: true,
+-    exposedHeaders: [REQUEST_ID_HEADER],
+-  });
++  // Native clients use bearer credentials without a browser Origin.
++  // The console serves its browser API from the same origin as the SPA.
++  const webOrigin = process.env.SINDORA_WEB_ORIGIN;
++  if (webOrigin) {
++    const publicUrl = new URL(webOrigin);
++    if (
++      !['http:', 'https:'].includes(publicUrl.protocol) ||
++      publicUrl.origin !== webOrigin
++    ) {
++      throw new Error('SINDORA_WEB_ORIGIN must be an exact HTTP(S) origin');
++    }
++    app.use((req: Request, res: Response, next: NextFunction) => {
++      const safeMethod = ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
++      if (
++        !safeMethod &&
++        ((req.headers.origin && req.headers.origin !== webOrigin) ||
++          req.headers['sec-fetch-site'] === 'cross-site')
++      ) {
++        res.sendStatus(403);
++        return;
++      }
++      next();
++    });
++  }
+ 
+   // Global validation pipe
+   app.useGlobalPipes(
+diff --git a/src/modules/audit/audit.controller.ts b/src/modules/audit/audit.controller.ts
+index dce4ccb..2999b95 100644
+--- a/src/modules/audit/audit.controller.ts
++++ b/src/modules/audit/audit.controller.ts
+@@ -1,3 +1,4 @@
++import { minimizedFileInfo, requireNativePeer } from '../../database/oss-registry';
+ import {
+   Controller,
+   Post,
+@@ -7,6 +8,8 @@ import {
+   Patch,
+   Param,
+   ParseIntPipe,
++  HttpCode,
++  BadRequestException,
+ } from '@nestjs/common';
+ import { Throttle } from '@nestjs/throttler';
+ import { AuditService } from './audit.service';
+@@ -68,13 +71,14 @@ export class AuditController {
+   @Public()
+   @Throttle({ default: { limit: 50, ttl: 60000 } })
+   @Post('conn')
++  @HttpCode(200)
+   async auditConnection(@Body() dto: ConnectionAuditDto) {
+-    const result = await this.auditService.auditConnection(dto);
+-    return {
+-      message: 'Connection audit recorded successfully',
+-      status: 'success',
+-      data: result,
+-    };
++    requireNativePeer(dto.id, dto.uuid);
++    if (dto.note !== undefined || ![undefined, '', 'new', 'close'].includes(dto.action))
++      throw new BadRequestException('Audit event required');
++    dto.ip = undefined;
++    if (dto.peer) dto.peer = dto.peer.slice(0,2).map((value) => value.slice(0,128));
++    await this.auditService.auditConnection(dto);
+   }
+ 
+   /**
+@@ -98,13 +102,12 @@ export class AuditController {
+   @Public()
+   @Throttle({ default: { limit: 50, ttl: 60000 } })
+   @Post('file')
++  @HttpCode(200)
+   async auditFile(@Body() dto: FileAuditDto) {
+-    const result = await this.auditService.auditFile(dto);
+-    return {
+-      message: 'File audit recorded successfully',
+-      status: 'success',
+-      data: result,
+-    };
++    requireNativePeer(dto.id, dto.uuid);
++    dto.info = minimizedFileInfo(dto.info, dto.path, dto.is_file);
++    dto.path = dto.path === 'Remote print' ? dto.path : undefined;
++    await this.auditService.auditFile(dto);
+   }
+ 
+   /**
+@@ -128,13 +131,11 @@ export class AuditController {
+   @Public()
+   @Throttle({ default: { limit: 50, ttl: 60000 } })
+   @Post('alarm')
++  @HttpCode(200)
+   async auditAlarm(@Body() dto: AlarmAuditDto) {
+-    const result = await this.auditService.auditAlarm(dto);
+-    return {
+-      message: 'Alarm audit recorded successfully',
+-      status: 'success',
+-      data: result,
+-    };
++    requireNativePeer(dto.id, dto.uuid);
++    dto.info = '{}';
++    await this.auditService.auditAlarm(dto);
+   }
+ }
+ 
+diff --git a/src/modules/device-group/device-group.controller.ts b/src/modules/device-group/device-group.controller.ts
+index ec1a11c..73356be 100644
+--- a/src/modules/device-group/device-group.controller.ts
++++ b/src/modules/device-group/device-group.controller.ts
+@@ -358,7 +358,7 @@ export class DeviceGroupController {
+   @ConsoleAuditAction('device.delete', {
+     afterState: (request) => ({
+       protocolBan: request.query?.protocolBan !== 'false',
+-      releaseId: request.query?.releaseId !== 'false',
++      releaseId: !process.env.SINDORA_OSS_IDENTITIES && request.query?.releaseId !== 'false',
+     }),
+   })
+   @HttpCode(HttpStatus.OK)
+@@ -378,7 +378,7 @@ export class DeviceGroupController {
+       userId,
+       {
+         protocolBan: protocolBan !== 'false',
+-        releaseId: releaseId !== 'false',
++        releaseId: !process.env.SINDORA_OSS_IDENTITIES && releaseId !== 'false',
+       },
+     );
+   }
+diff --git a/src/modules/heartbeat/heartbeat.controller.ts b/src/modules/heartbeat/heartbeat.controller.ts
+index 8a144e3..829aa91 100644
+--- a/src/modules/heartbeat/heartbeat.controller.ts
++++ b/src/modules/heartbeat/heartbeat.controller.ts
+@@ -1,3 +1,4 @@
++import { requireNativePeer } from '../../database/oss-registry';
+ import { Controller, Post, Body } from '@nestjs/common';
+ import { Throttle } from '@nestjs/throttler';
+ import { HeartbeatService } from './heartbeat.service';
+@@ -34,9 +35,10 @@ export class HeartbeatController {
+    * @throws UnauthorizedException device token is invalid or expired
+    */
+   @Public()
+-  @Throttle({ default: { limit: 10, ttl: 60000 } })
++  @Throttle({ default: { limit: 30, ttl: 60000 } })
+   @Post()
+   receiveHeartbeat(@Body() HeartbeatDto: HeartbeatDto) {
++    requireNativePeer(HeartbeatDto.id, HeartbeatDto.uuid);
+     return this.HeartbeatService.handleHeartbeat(HeartbeatDto);
+   }
+ }
+diff --git a/src/modules/server-management/server-management.service.ts b/src/modules/server-management/server-management.service.ts
+index 2310024..0faa8b5 100644
+--- a/src/modules/server-management/server-management.service.ts
++++ b/src/modules/server-management/server-management.service.ts
+@@ -1,3 +1,4 @@
++import { ossPeerSnapshot } from '../../database/oss-registry';
+ import {
+   BadGatewayException,
+   BadRequestException,
+@@ -169,6 +170,9 @@ export class ServerManagementService {
+ 
+   private async loadPeerSnapshot(): Promise<HbbsPeerSnapshot> {
+     const checked_at = new Date().toISOString();
++    if (process.env.SINDORA_OSS_SNAPSHOT) {
++      return ossPeerSnapshot() ?? { available:false, reason:'upstream_error', checked_at, peers:[] };
++    }
+     try {
+       const config = await this.runtime();
+       if (!config.url)
+diff --git a/src/modules/sysinfo/sysinfo.controller.ts b/src/modules/sysinfo/sysinfo.controller.ts
+index f46806d..395b174 100644
+--- a/src/modules/sysinfo/sysinfo.controller.ts
++++ b/src/modules/sysinfo/sysinfo.controller.ts
+@@ -1,3 +1,4 @@
++import { acceptsNativePeer } from '../../database/oss-registry';
+ import { Controller, Post, Body, Header } from '@nestjs/common';
+ import { Throttle } from '@nestjs/throttler';
+ import { SysinfoService } from './sysinfo.service';
+@@ -31,11 +32,17 @@ export class SysinfoController {
+    * @param sysinfoDto system info data transfer object containing device ID, token, and detailed system information
+    * @returns returns SYSINFO_UPDATED on success, or ID_NOT_FOUND if the device is not registered in the peers table
+    */
++  @Public()
++  @Post('sysinfo_ver')
++  @Header('Content-Type', 'text/plain')
++  version() { return '1'; }
++
+   @Public()
+   @Throttle({ default: { limit: 5, ttl: 60000 } })
+   @Post('sysinfo')
+   @Header('Content-Type', 'text/plain')
+   async submitSysInfo(@Body() sysinfoDto: SysinfoDto): Promise<string> {
++    if (!acceptsNativePeer(sysinfoDto.id, sysinfoDto.uuid)) return 'ID_NOT_FOUND';
+     const result = await this.sysinfoService.createSysinfo(sysinfoDto);
+     return result.found ? 'SYSINFO_UPDATED' : 'ID_NOT_FOUND';
+   }

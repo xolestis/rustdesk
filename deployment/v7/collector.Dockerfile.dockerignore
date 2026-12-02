@@ -1,0 +1,6 @@
+**
+!deployment/v6/src/collector.mjs
+!deployment/v6/src/native.mjs
+!deployment/v6/src/logs.mjs
+!deployment/v6/src/io.mjs
+!deployment/v7/collector/export-identities.mjs

@@ -1,0 +1,270 @@
+diff --git a/config/config.ts b/config/config.ts
+index 3f3614b..957f359 100644
+--- a/config/config.ts
++++ b/config/config.ts
+@@ -33,8 +33,8 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
+   fastRefresh: true,
+   model: {},
+   initialState: {},
+-  title: 'RustDesk Console',
+-  favicons: [`${PUBLIC_PATH}logo.svg`],
++  title: 'Console Sindora',
++  favicons: [`${PUBLIC_PATH}sindora-icon.svg`],
+   layout: {
+     locale: true,
+     ...defaultSettings,
+@@ -44,9 +44,9 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
+     plugins: ['duration'],
+   },
+   locale: {
+-    default: 'en-US',
++    default: 'fr-FR',
+     antd: true,
+-    baseNavigator: true,
++    baseNavigator: false,
+   },
+   antd: {
+     appConfig: {},
+@@ -54,6 +54,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
+       theme: {
+         cssVar: true,
+         token: {
++          colorPrimary: "#52723b",
+           fontFamily:
+             "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+         },
+@@ -65,11 +66,11 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
+   headScripts: [{ src: `${PUBLIC_PATH}scripts/loading.js`, async: true }],
+   links: [{ rel: 'manifest', href: `${PUBLIC_PATH}manifest.json` }],
+   metas: [
+-    { name: 'theme-color', content: '#1890ff' },
+-    { name: 'application-name', content: 'RustDesk Console' },
++    { name: 'theme-color', content: '#52723b' },
++    { name: 'application-name', content: 'Console Sindora' },
+     { name: 'apple-mobile-web-app-capable', content: 'yes' },
+     { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
+-    { name: 'apple-mobile-web-app-title', content: 'RustDesk Console' },
++    { name: 'apple-mobile-web-app-title', content: 'Console Sindora' },
+     { name: 'mobile-web-app-capable', content: 'yes' },
+   ],
+   presets: ['umi-presets-pro'],
+@@ -83,6 +84,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
+     WEB_CLIENT_BUILD_ID: buildIdentity(path.resolve(__dirname, '..')),
+     'process.env.CI': process.env.CI,
+     FRONTEND_VERSION: version,
++    "process.env.SINDORA_OSS_LAB": true,
+   },
+ });
+ 
+diff --git a/config/defaultSettings.ts b/config/defaultSettings.ts
+index 7df79d2..e6ac909 100644
+--- a/config/defaultSettings.ts
++++ b/config/defaultSettings.ts
+@@ -5,18 +5,18 @@ const Settings: ProLayoutProps & {
+   logo?: string;
+ } = {
+   navTheme: 'light',
+-  colorPrimary: '#1890ff',
++  colorPrimary: '#52723b',
+   layout: 'mix',
+   contentWidth: 'Fluid',
+   fixedHeader: true,
+   fixSiderbar: true,
+   colorWeak: false,
+-  title: 'RustDesk Console',
++  title: 'Console Sindora',
+   pwa: true,
+   logo: '/logo.svg',
+   iconfontUrl: '',
+   token: {
+-    colorPrimary: '#1890ff',
++    colorPrimary: '#52723b',
+   },
+ };
+ 
+diff --git a/config/routes.ts b/config/routes.ts
+index fec9e6e..3775b4f 100644
+--- a/config/routes.ts
++++ b/config/routes.ts
+@@ -35,13 +35,6 @@ export default [
+     access: 'canDashboardView',
+     component: './dashboard',
+   },
+-  {
+-    path: '/servers',
+-    name: 'servers',
+-    icon: 'cloudServer',
+-    access: 'canServersView',
+-    component: './servers',
+-  },
+   {
+     path: '/devices',
+     name: 'devices',
+@@ -49,13 +42,6 @@ export default [
+     access: 'canDevicesView',
+     component: './devices',
+   },
+-  {
+-    path: '/web-client',
+-    name: 'webClient',
+-    icon: 'global',
+-    access: 'canWebClientConnect',
+-    component: './web-client',
+-  },
+   {
+     path: '/address-book',
+     name: 'addressBook',
+@@ -186,13 +172,6 @@ export default [
+     access: 'canStrategiesAccess',
+     component: './strategy',
+   },
+-  {
+-    path: '/custom-client',
+-    name: 'customClients',
+-    icon: 'form',
+-    access: 'canAdmin',
+-    component: './custom-client',
+-  },
+   {
+     path: '/settings',
+     name: 'settings',
+@@ -227,18 +206,6 @@ export default [
+         path: '/settings/ldap',
+         component: './settings/ldap',
+       },
+-      {
+-        name: 'webClient',
+-        icon: 'global',
+-        path: '/settings/web-client',
+-        component: './settings/web-client',
+-      },
+-      {
+-        name: 'serverManagement',
+-        icon: 'cloudServer',
+-        path: '/settings/server-management',
+-        component: './settings/server-management',
+-      },
+     ],
+   },
+   {
+diff --git a/public/manifest.json b/public/manifest.json
+index 36ef094..2398641 100644
+--- a/public/manifest.json
++++ b/public/manifest.json
+@@ -1,13 +1,13 @@
+ {
+-  "name": "RustDesk Console",
++  "name": "Console Sindora",
+   "short_name": "RustDesk",
+-  "description": "Web frontend for RustDesk Console",
++  "description": "Web frontend for Console Sindora",
+   "lang": "en-US",
+   "start_url": "./",
+   "scope": "./",
+   "display": "standalone",
+   "orientation": "any",
+-  "theme_color": "#1890ff",
++  "theme_color": "#52723b",
+   "background_color": "#ffffff",
+   "categories": ["productivity", "utilities"],
+   "icons": [
+diff --git a/src/app.tsx b/src/app.tsx
+index 6fa83d6..4e1b166 100644
+--- a/src/app.tsx
++++ b/src/app.tsx
+@@ -160,7 +160,6 @@ export const layout: RunTimeLayoutConfig = ({
+     actionsRender: () => [
+       <ThemeToggle key="ThemeToggle" />,
+       <SelectLang key="SelectLang" />,
+-      <HeaderUpdateEntry key="HeaderUpdateEntry" />,
+     ],
+     avatarProps: {
+       src: initialState?.currentUser?.avatar,
+diff --git a/src/components/Footer/index.tsx b/src/components/Footer/index.tsx
+index a15ccf1..e6bca7d 100644
+--- a/src/components/Footer/index.tsx
++++ b/src/components/Footer/index.tsx
+@@ -10,6 +10,7 @@ const Footer: React.FC = () => {
+       }}
+       copyright="2026 Data Block"
+       links={[
++        { key:'source',title:'Code source AGPL-3.0',href:'/sindora-source.tar.gz' },
+         {
+           key: 'github',
+           title: <GithubOutlined />,
+diff --git a/src/components/WebClientDeviceLink.tsx b/src/components/WebClientDeviceLink.tsx
+index f4ff0e2..b60af58 100644
+--- a/src/components/WebClientDeviceLink.tsx
++++ b/src/components/WebClientDeviceLink.tsx
+@@ -14,7 +14,7 @@ export default function WebClientDeviceLink({
+   const { configuration } = useModel('webClient');
+   const access = useAccess();
+   const intl = useIntl();
+-  if (!configuration?.enabled || !access.canWebClientConnect) return null;
++  if (process.env.SINDORA_OSS_LAB || !configuration?.enabled || !access.canWebClientConnect) return null;
+   const label = intl.formatMessage({
+     id:
+       mode === 'camera' ? 'pages.devices.connectViewCamera' : 'webClient.open',
+diff --git a/src/manifest.json b/src/manifest.json
+index b82f8b7..a568389 100644
+--- a/src/manifest.json
++++ b/src/manifest.json
+@@ -1,6 +1,6 @@
+ {
+-  "name": "RustDesk Console",
+-  "short_name": "RustDesk Console",
++  "name": "Console Sindora",
++  "short_name": "Console Sindora",
+   "display": "standalone",
+   "start_url": "./?utm_source=homescreen",
+   "theme_color": "#002140",
+diff --git a/src/models/webClient.ts b/src/models/webClient.ts
+index ecf42ba..6f1d2a5 100644
+--- a/src/models/webClient.ts
++++ b/src/models/webClient.ts
+@@ -31,7 +31,7 @@ export default function useWebClient(): WebClientModel {
+     setConfiguration(undefined);
+     setUnavailable(false);
+     setForbidden(false);
+-    if (!owner) {
++    if (process.env.SINDORA_OSS_LAB || !owner) {
+       setLoading(false);
+       return;
+     }
+diff --git a/src/pages/audits/conn/index.tsx b/src/pages/audits/conn/index.tsx
+index d8da143..9c31ee3 100644
+--- a/src/pages/audits/conn/index.tsx
++++ b/src/pages/audits/conn/index.tsx
+@@ -228,6 +228,7 @@ const ConnectionAudit: React.FC = () => {
+         />
+       )}
+     >
++        <p role="note">Les autorisations et fins proviennent du client RustDesk. Le transport direct ou relayé et l’identité du technicien ne sont pas déduits.</p>
+       {pageMode === 'restricted' ? (
+         <ProTable<API.ActiveConnectionItem>
+           headerTitle={
+diff --git a/src/pages/audits/file/index.tsx b/src/pages/audits/file/index.tsx
+index 85afc61..5807bdb 100644
+--- a/src/pages/audits/file/index.tsx
++++ b/src/pages/audits/file/index.tsx
+@@ -396,6 +396,7 @@ const FileAudit: React.FC = () => {
+         />
+       )}
+     >
++      <p role="note">Métadonnées déclarées par le poste contrôlé. Le succès du transfert n’est pas confirmé par le client.</p>
+       <ProTable<API.FileAuditItem, FileAuditSearchParams>
+         headerTitle={
+           <FormattedMessage
+diff --git a/src/pages/user/login/index.tsx b/src/pages/user/login/index.tsx
+index 5ccb14a..7786020 100644
+--- a/src/pages/user/login/index.tsx
++++ b/src/pages/user/login/index.tsx
+@@ -482,7 +482,7 @@ const Login: React.FC = () => {
+           form={accountForm}
+           contentStyle={{ minWidth: 280, maxWidth: '75vw' }}
+           logo={<img alt="logo" src="/logo.svg" />}
+-          title="RustDesk Console"
++          title="Console Sindora"
+           subTitle="RustDesk Remote Desktop Management Console"
+           initialValues={{ rememberMe }}
+           onValuesChange={(values) => {

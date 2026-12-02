@@ -1,0 +1,120 @@
+name: sindora-v7-lab
+
+x-unprivileged: &unprivileged
+  user: "1000:1000"
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  tmpfs: [/tmp]
+  restart: unless-stopped
+
+services:
+  backend:
+    <<: *unprivileged
+    image: sindora-v7-backend:${V7_TAG:?Use lab.sh}
+    pull_policy: never
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATA_DIR: /data
+      HOME: /data
+      DB_TYPE: sqlite
+      LOG_LEVEL: warn
+      SINDORA_WEB_ORIGIN: "${V7_WEB_SCHEME:-http}://${V7_LAB_IP:-127.0.0.1}:21114"
+      SINDORA_OSS_IDENTITIES: /input/identities.json
+      SINDORA_OSS_SNAPSHOT: /state/snapshot.json
+    secrets: [admin,jwt]
+    volumes:
+      - console_data:/data
+      - identities:/input:ro
+      - observed:/state:ro
+    networks: [api]
+
+  web:
+    <<: *unprivileged
+    user: "101:101"
+    image: sindora-v7-web:${V7_TAG:?Use lab.sh}
+    pull_policy: never
+    ports:
+      - "${V7_LAB_IP:-127.0.0.1}:21114:8080/tcp"
+      - "${V7_LAB_IP:-127.0.0.1}:21120:8081/tcp"
+    networks: [api,ingress]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  collector:
+    <<: *unprivileged
+    image: sindora-v7-collector:${V7_TAG:?Use lab.sh}
+    pull_policy: never
+    environment:
+      V6_HBBS_HOST: hbbs
+      V6_HBBR_HOST: hbbr
+      V6_INTERVAL_MS: "5000"
+      V6_LOG_DIR: /logs
+    volumes:
+      - projected:/input:ro
+      - observed:/state
+      - ./.lab/logs:/logs:ro
+    networks: [native]
+
+  exporter:
+    <<: *unprivileged
+    image: sindora-v7-collector:${V7_TAG:?Use lab.sh}
+    pull_policy: never
+    network_mode: none
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        while :; do
+          node /app/export-identities.mjs /registry/db_v2.sqlite3 /state/identities.json /input/registry.json || echo 'OSS registry not yet readable'
+          sleep 5
+        done
+    volumes:
+      - oss_registry:/registry:ro
+      - identities:/state
+      - projected:/input
+
+  hbbs:
+    image: "${OSS_IMAGE:?Load sources.lock}"
+    entrypoint: [/usr/bin/hbbs]
+    command: ["-r", "${V7_LAB_IP:-127.0.0.1}:21117", "-k", "-"]
+    working_dir: /root
+    environment:
+      DB_URL: /registry/db_v2.sqlite3
+    volumes:
+      - oss_identity:/root
+      - oss_registry:/registry
+    ports:
+      - "${V7_LAB_IP:-127.0.0.1}:21115:21115/tcp"
+      - "${V7_LAB_IP:-127.0.0.1}:21116:21116/tcp"
+      - "${V7_LAB_IP:-127.0.0.1}:21116:21116/udp"
+    networks: [native]
+    restart: unless-stopped
+
+  hbbr:
+    image: "${OSS_IMAGE:?Load sources.lock}"
+    entrypoint: [/usr/bin/hbbr]
+    working_dir: /root
+    volumes:
+      - oss_identity:/root
+    ports:
+      - "${V7_LAB_IP:-127.0.0.1}:21117:21117/tcp"
+    networks: [native]
+    restart: unless-stopped
+
+secrets:
+  admin: { file: ./.lab/admin }
+  jwt: { file: ./.lab/jwt }
+volumes:
+  console_data: {}
+  oss_identity: {}
+  oss_registry: {}
+  identities: {}
+  projected: {}
+  observed: {}
+networks:
+  api: { internal: true }
+  ingress: {}
+  native: {}
